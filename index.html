@@ -4576,15 +4576,13 @@ body.m2-an.m2-aus #m2Fuss{display:none}
 .m2-hzl span{flex:1;min-width:0}
 .m2-hzl b{display:block;line-height:1.2;overflow-wrap:anywhere}
 .m2-hzl small{display:block;font-size:calc(14.5px*var(--m2-z));line-height:1.25;overflow-wrap:anywhere}
-.m2-uhrl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 10px;padding:7px 12px 7px 16px;border-top:2px solid var(--m2-l);min-height:62px;box-sizing:border-box}
-.m2 .m2-uhrl .m2-un{flex:1 1 calc(150px*var(--m2-z));min-width:0;min-height:46px;display:block}
-.m2-uhrl b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.2;overflow-wrap:break-word}
-.m2-uhrl small{display:block;font-size:calc(14.5px*var(--m2-z));color:var(--m2-m);line-height:1.25;overflow-wrap:anywhere}
-.m2 .m2-uhrl .m2-ae{flex:none;min-height:48px;padding:0 4px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.m2 .m2-uhrl .m2-kn{flex:none;min-width:98px}
-.m2-uhrl.m2-laeuft{background:var(--m2-g);color:#111;border-top-color:#111}
-.m2-uhrl.m2-laeuft small{color:#111}
-.m2 .m2-uhrl.m2-laeuft .m2-kn{background:#111;color:#fff;border-color:#111}
+.m2-uo{flex:none;display:block}
+.m2-uo:empty{display:none}
+.m2-uo-auf{margin-top:7px}
+.m2 .m2-ku,.m2-uo .m2-ku{display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0;border:2px solid var(--m2-l);border-radius:22px;background:var(--m2-b);color:var(--m2-i);box-sizing:border-box;font-size:calc(16.5px*min(var(--m2-z),1.15));font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.m2 .m2-ku.m2-laeuft,.m2-uo .m2-ku.m2-laeuft{background:var(--m2-g);color:#111;border-color:#111;padding:0 9px 0 6px}
+.m2 .m2-uz{font-size:calc(38px*var(--m2-z));font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;margin:0 0 12px}
+.m2-uk{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .m2-unten{display:flex;align-items:stretch;gap:3px;border-top:2px solid var(--m2-l);padding:4px 6px calc(8px + env(safe-area-inset-bottom,0px))}
 .m2 .m2-unten button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:calc(13.5px*min(var(--m2-z),1.15));font-weight:600;border-radius:10px;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
 .m2 .m2-unten button.m2-w2{flex-grow:1.15}
@@ -4600,7 +4598,12 @@ body.m2-an #mnuBlatt>div{top:auto!important;bottom:calc(var(--m2-fuss,150px) + 8
 .m2-unten{justify-content:center;gap:8px}
 .m2 .m2-unten button{flex:0 1 132px}
 .m2 .m2-unten button.m2-w2,.m2 .m2-unten button.m2-w3{flex-grow:0}
-.m2-uhrl,.m2 .m2-hzl{padding-left:max(16px,calc(50vw - 380px));padding-right:max(12px,calc(50vw - 380px))}
+.m2 .m2-hzl{padding-left:max(16px,calc(50vw - 380px));padding-right:max(12px,calc(50vw - 380px))}
+}
+@media (max-width:719px){
+.m2-top{gap:2px;padding-right:4px}
+.m2-top h1{font-size:calc(21px*var(--m2-z))}
+.m2 .m2-top .m2-rnd{width:44px}
 }
 body.m2-im-auftrag .m2-unten{display:none}
 .m2-blatt{position:fixed;inset:0;z-index:8700;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
@@ -4654,6 +4657,7 @@ body.m2-an.m2-s-zettel #heuteZoomContent>:not(#ztlKasten){display:none!important
 <div id="m2Start" class="screen hidden m2">
   <div class="m2-top">
     <h1 id="m2Titel">Start</h1>
+    <span class="m2-uo" id="m2UhrStart"></span>
     <button type="button" class="m2-rnd" id="m2TagZurueck" onclick="_m2TagWeiter(-1)" aria-label="Ein Tag zurück"></button>
     <button type="button" class="m2-rnd" id="m2TagVor" onclick="_m2TagWeiter(1)" aria-label="Ein Tag weiter"></button>
     <button type="button" class="m2-rnd m2-nurhandy" id="m2MehrOben" onclick="_m2Mehr()" aria-label="Mehr"></button>
@@ -4662,7 +4666,6 @@ body.m2-an.m2-s-zettel #heuteZoomContent>:not(#ztlKasten){display:none!important
 </div>
 <div id="m2Fuss" class="m2">
   <div id="m2Hinweis"></div>
-  <div id="m2Uhr"></div>
   <nav class="m2-unten" id="m2Leiste" aria-label="Hauptseiten">
     <button type="button" data-m2-seite="start" onclick="_m2Seite('start')"></button>
     <button type="button" data-m2-seite="auftraege" class="m2-w2" onclick="_m2Seite('auftraege')"></button>
@@ -4678,6 +4681,7 @@ body.m2-an.m2-s-zettel #heuteZoomContent>:not(#ztlKasten){display:none!important
 <div id="listScreen" class="screen hidden">
   <div class="hdr">
     <div class="hdr-title">PAM Mobil 2</div>
+    <span class="m2 m2-uo" id="m2UhrListe"></span>
     <button class="hdr-btn icon theme-toggle-btn" onclick="toggleTheme()" title="Hell/Dunkel wechseln">☀️</button>
     <!-- v267: Statt vier einzelner Symbole ein Menue. Frank am 10.09.2026: "das sind ja
          so viele Knöpfe"; Hell/Dunkel wollte er oben behalten, den Rest ins Menue. -->
@@ -4783,6 +4787,7 @@ body.m2-an.m2-s-zettel #heuteZoomContent>:not(#ztlKasten){display:none!important
            Später auf drei Zeilen erweitert: lange Namen aus dem Auftrag endeten sonst mit „…". -->
       <div class="hdr-title" id="detailTitle" onclick="_editTaskTitleMob()" title="Antippen zum Umbenennen" style="font-size:16px;font-weight:700;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;cursor:pointer;"></div>
       <div id="hdrKstChip" style="font-size:12px;margin-top:3px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none;"></div>
+      <span class="m2 m2-uo m2-uo-auf" id="m2UhrAuftrag"></span>
     </div>
     <button class="hdr-btn" onclick="toggleMSizeBar()" title="Schrift und Helligkeit" style="font-weight:700;flex-shrink:0;">Aa</button>
     <span class="save-indicator" id="saveInd"></span>
@@ -5273,7 +5278,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v600';
+const MOB_VERSION='v601';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -24035,7 +24040,7 @@ async function searchAndConnectFile(){
 }
 
 // ══ NEUE OBERFLÄCHE ══
-// Start-Seite, Leiste unten, Uhr-Zeile und Hinweis-Zeile. Die alten Seiten (Auftrag,
+// Start-Seite, Leiste unten, kleine Uhr oben und Hinweis-Zeile. Die alten Seiten (Auftrag,
 // Aufträge, Zettel, Mehr) bleiben, wie sie sind: die neue Oberfläche schaltet nur
 // zwischen ihnen um und hängt sich an die vorhandenen Funktionen (_m2Einhaengen).
 // Alle neuen Namen beginnen mit m2, damit nichts Altes getroffen wird.
@@ -24046,7 +24051,9 @@ const M2_ENTWURF_KEY='pam2_entwurf_';
 const M2_SEITEN={start:'Start',auftraege:'Aufträge',zettel:'Zettel'};
 const M2_WT=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'];
 const M2_WTL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-const M2_MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+// Kurz für den Kopf der Start-Seite: dort steht auch die kleine Uhr.
+const M2_MONK=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
+const M2_UHR_ORTE=['Start','Liste','Auftrag'];
 const M2_BILD={
   cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/>',
   kal:'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
@@ -24079,7 +24086,7 @@ function _m2El(id){return document.getElementById(id);}
 function _m2Iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function _m2TagIso(versatz,jetzt){const d=jetzt?new Date(jetzt.getTime()):new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(versatz||0));return _m2Iso(d);}
 function _m2AusIso(iso){const p=String(iso||'').split('-');if(p.length!==3)return null;const d=new Date(+p[0],+p[1]-1,+p[2],12);return isNaN(d.getTime())?null:d;}
-function _m2DatumKopf(iso){const d=_m2AusIso(iso);return d?(M2_WT[d.getDay()]+', '+d.getDate()+'. '+M2_MON[d.getMonth()]):'';}
+function _m2DatumKopf(iso){const d=_m2AusIso(iso);return d?(M2_WT[d.getDay()]+', '+d.getDate()+'. '+M2_MONK[d.getMonth()]):'';}
 function _m2DatumKurz(iso){const d=_m2AusIso(iso);return d?(String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'):'';}
 function _m2Min(hhmm){const m=/^(\d{1,2}):(\d{2})/.exec(String(hhmm||''));return m?(+m[1]*60+ +m[2]):null;}
 function _m2Dauer(min){const h=Math.floor(min/60),m=min%60;return (h?(h+' Std.'):'')+(h&&m?' ':'')+(m?(m+' Min.'):'');}
@@ -24432,7 +24439,10 @@ function _m2ZettelHaken(id){
   toast('Abgehakt. Auf der Zettel-Seite lässt sich der Haken wieder wegnehmen.','info',2600);
 }
 
-// ── Uhr-Zeile ──
+// ── Kleine Uhr oben ──
+// Ein runder Knopf im Kopf von Start, Aufträge und Zettel. Läuft die Uhr, wird er gelb und
+// zeigt die Zeit. Im Auftrag steht er nur, solange sie läuft. Alles Weitere (Auftrag wählen,
+// Start, Stopp) kommt erst nach dem Antippen im Blatt „Uhr“.
 function _m2UhrStand(){
   let s=null;try{s=_loadTimerState();}catch(e){s=null;}
   if(s&&s.taskId){
@@ -24447,43 +24457,59 @@ function _m2UhrZeit(id){
   let z='';try{z=formatTimerFor(id);}catch(e){z='';}
   return z.replace(/^0(\d:)/,'$1');
 }
+function _m2UhrZeitSetzen(id){
+  const z=_m2UhrZeit(id);
+  M2_UHR_ORTE.concat('Blatt').forEach(function(ort){
+    const el=_m2El('m2UhrZeit'+ort);if(el&&el.textContent!==z)el.textContent=z;
+  });
+}
 function _m2UhrTick(){
   const u=_m2UhrStand();
   if(!u.laeuft){_m2UhrZeichnen();return;}
-  const el=_m2El('m2UhrZeit');if(el)el.textContent=_m2UhrZeit(u.id);
+  _m2UhrZeitSetzen(u.id);
+}
+function _m2UhrKnopf(u,ort){
+  return '<button type="button" class="m2-ku'+(u.laeuft?' m2-laeuft':'')+'" onclick="_m2UhrBlatt()" aria-label="'+(u.laeuft?'Uhr läuft, antippen zum Stoppen oder Wechseln':'Uhr')+'">'
+    +_m2Ic('uhr')+(u.laeuft?'<span id="m2UhrZeit'+ort+'">'+_m2E(_m2UhrZeit(u.id))+'</span>':'')+'</button>';
 }
 function _m2UhrZeichnen(){
-  const ziel=_m2El('m2Uhr');if(!ziel)return;
   const u=_m2UhrStand();
   const sig=[u.laeuft?1:0,u.id,u.titel,u.woran].join('|');
   if(sig!==_m2.uhrSig){
     _m2.uhrSig=sig;
-    let h='';
-    if(u.laeuft){
-      h='<div class="m2-uhrl m2-laeuft">'
-        +'<button type="button" class="m2-un" onclick="_m2Auf(\''+_jsa(u.id)+'\')"><small>Uhr läuft, <span id="m2UhrZeit">'+_m2E(_m2UhrZeit(u.id))+'</span>'+(u.woran?', '+_m2E(u.woran):'')+'</small><b>'+_m2E(u.titel)+'</b></button>'
-        +'<button type="button" class="m2-ae" onclick="_gtbSheetAuf()" aria-label="Andere Baustelle für die Uhr wählen">Ändern</button>'
-        +'<button type="button" class="m2-kn" onclick="_gtbStop()">'+_m2Ic('stop')+'<span>Stopp</span></button>'
-        +'</div>';
-    }else if(u.id){
-      h='<div class="m2-uhrl">'
-        +'<button type="button" class="m2-un" onclick="_m2Auf(\''+_jsa(u.id)+'\')"><small>Uhr</small><b>'+_m2E(u.titel)+'</b></button>'
-        +'<button type="button" class="m2-ae" onclick="_gtbSheetAuf()" aria-label="Andere Baustelle für die Uhr wählen">Ändern</button>'
-        +'<button type="button" class="m2-kn m2-voll" onclick="_gtbStartId(\''+_jsa(u.id)+'\')">'+_m2Ic('play')+'<span>Start</span></button>'
-        +'</div>';
-    }else{
-      h='<div class="m2-uhrl">'
-        +'<button type="button" class="m2-un" onclick="_gtbSheetAuf()"><small>Uhr</small><b>Baustelle wählen</b></button>'
-        +'<button type="button" class="m2-kn m2-voll" onclick="_gtbSheetAuf()">'+_m2Ic('play')+'<span>Start</span></button>'
-        +'</div>';
-    }
-    ziel.innerHTML=h;
-    _m2FussMessen();
-  }else if(u.laeuft){
-    const el=_m2El('m2UhrZeit');if(el)el.textContent=_m2UhrZeit(u.id);
-  }
+    M2_UHR_ORTE.forEach(function(ort){
+      const ziel=_m2El('m2Uhr'+ort);
+      if(ziel)ziel.innerHTML=(ort==='Auftrag'&&!u.laeuft)?'':_m2UhrKnopf(u,ort);
+    });
+    if(_m2.blatt==='uhr')_m2UhrBlatt();
+  }else if(u.laeuft)_m2UhrZeitSetzen(u.id);
   if(u.laeuft&&!_m2.uhrTakt)_m2.uhrTakt=setInterval(_m2UhrTick,1000);
   if(!u.laeuft&&_m2.uhrTakt){clearInterval(_m2.uhrTakt);_m2.uhrTakt=0;}
+}
+function _m2UhrBlatt(){
+  const u=_m2UhrStand();
+  let h=_m2BlattKopf(u.laeuft?'Uhr läuft':'Uhr');
+  if(u.laeuft)h+='<p class="m2-uz"><span id="m2UhrZeitBlatt">'+_m2E(_m2UhrZeit(u.id))+'</span></p>';
+  h+='<button type="button" class="m2-ziel" onclick="_m2UhrWahl()"><span><small>'+_m2E(u.woran||'Auftrag')+'</small><b>'+_m2E(u.id?u.titel:'Noch nichts gewählt')+'</b></span><u>'+(u.id?'Ändern':'Wählen')+'</u></button>';
+  if(u.laeuft){
+    h+='<div class="m2-uk"><button type="button" class="m2-kn m2-breit m2-voll" onclick="_m2UhrStopp()">'+_m2Ic('stop')+'<span>Stopp</span></button>'
+      +(_m2Finde(u.id)?'<button type="button" class="m2-kn m2-breit" onclick="_m2Auf(\''+_jsa(u.id)+'\')">'+_m2Ic('ordner')+'<span>Auftrag öffnen</span></button>':'')+'</div>';
+  }else if(u.id){
+    h+='<div class="m2-uk"><button type="button" class="m2-kn m2-breit m2-ge" onclick="_m2UhrLos(\''+_jsa(u.id)+'\')">'+_m2Ic('play')+'<span>Start</span></button></div>';
+  }
+  _m2BlattAuf('uhr','Uhr',h);
+}
+function _m2UhrLos(id){
+  _m2BlattZu();
+  _gtbStartId(id);
+}
+function _m2UhrStopp(){
+  _m2BlattZu();
+  _gtbStop();
+}
+function _m2UhrWahl(){
+  _m2BlattZu();
+  _gtbSheetAuf();
 }
 
 // ── Hinweis-Zeile ──
@@ -24657,7 +24683,7 @@ function _m2ZettelSichern(){
   _m2StartZeichnen();
   toast('Steht auf dem Zettel','success',1800);
 }
-// Auftrag wählen, zu dem etwas kommt. Ohne Suchwort: Uhr-Zeile, Termine von heute,
+// Auftrag wählen, zu dem etwas kommt. Ohne Suchwort: Uhr, Termine von heute,
 // zuletzt Geöffnetes. Mit Suchwort: alle Aufträge nach Titel und Adresse.
 function _m2ZielListe(q){
   const raus=[],gesehen={};
@@ -24670,7 +24696,7 @@ function _m2ZielListe(q){
     return raus.slice(0,30);
   }
   const u=_m2UhrStand();
-  if(u.id)nimm(_m2Finde(u.id),u.laeuft?'Hier läuft die Uhr':'Steht in der Uhr-Zeile');
+  if(u.id)nimm(_m2Finde(u.id),u.laeuft?'Hier läuft die Uhr':'Steht bei der Uhr');
   _m2TagDaten(_m2TagIso(0)).termine.forEach(function(x){nimm(x.t,'Heute, '+_m2VonBis(x.tm));});
   _m2ZuletztLesen().forEach(function(id){nimm(_m2Finde(id),'Zuletzt geöffnet');});
   return raus.slice(0,12);
@@ -24744,7 +24770,7 @@ function _m2ZoomLesen(){
 function _m2AllesZeichnen(){
   if(!_m2.bereit)return;
   try{_m2StartZeichnen();}catch(e){console.warn('[M2] Start-Seite:',e);}
-  try{_m2UhrZeichnen();}catch(e){console.warn('[M2] Uhr-Zeile:',e);}
+  try{_m2UhrZeichnen();}catch(e){console.warn('[M2] Uhr:',e);}
   try{_m2HinweisZeichnen();}catch(e){console.warn('[M2] Hinweis-Zeile:',e);}
 }
 // Mehrere Anlässe kurz hintereinander (Laden, Abgleich, Tippen in der Suche) ergeben
@@ -24758,7 +24784,7 @@ function _m2Bald(){
 // Die alten Funktionen bleiben Zeichen für Zeichen, wie sie sind. Hier bekommt jede
 // einen Nachlauf: erst läuft das Alte, dann zieht die neue Oberfläche nach. Ein Fehler
 // im Nachlauf darf das Alte nie stören, deshalb ist er abgefangen.
-const M2_EINGEHAENGT=['showList','showLogin','openDetail','closeDetail','openSettings','closeSettings','switchMobView','renderList','_ztlZeichne','_updateGlobalTimerBar','_fotoPendUpdate','_showMobDriveWarnBanner','_hideMobDriveWarnBanner','_mobOfflineBannerZeigen','_mobOfflineBannerWeg','_mobUpdateHinweis','setAppZoom','toggleAppZoomBar'];
+const M2_EINGEHAENGT=['showList','showLogin','openDetail','closeDetail','openSettings','closeSettings','switchMobView','renderList','_ztlZeichne','_updateGlobalTimerBar','_fotoPendUpdate','_showMobDriveWarnBanner','_hideMobDriveWarnBanner','_mobOfflineBannerZeigen','_mobOfflineBannerWeg','_mobUpdateHinweis','setAppZoom','toggleAppZoomBar','_gtbZeileTipp','_gtbSheetZeichnen'];
 function _m2Danach(name,danach){
   const alt=window[name];
   if(typeof alt!=='function'){console.warn('[M2] Funktion fehlt:',name);return false;}
@@ -24804,6 +24830,13 @@ function _m2Einhaengen(){
     _m2HinweisZeichnen();
   });
   _m2Danach('setAppZoom',_m2ZoomLesen);
+  // Auftrag für die Uhr gewählt, aber noch nicht gestartet: zurück ins Blatt mit „Start“.
+  // Läuft sie schon, hat das Antippen sie umgestellt, und die Zeit oben zeigt es.
+  _m2Danach('_gtbZeileTipp',function(){if(!_m2UhrStand().laeuft)_m2UhrBlatt();});
+  _m2Danach('_gtbSheetZeichnen',function(){
+    const e=_m2El('gtbSheetHinweis');
+    if(e&&!_m2UhrStand().laeuft)e.textContent='Antippen wählt aus. Die Uhr startet erst danach mit „Start“.';
+  });
   // Der Regler für die Textgröße steht auf der Aufträge-Seite: von Start aus erst dorthin.
   _m2Davor('toggleAppZoomBar',function(){if(_m2.seite==='start'&&_m2ImHaupt())_m2Seite('auftraege');});
 }
