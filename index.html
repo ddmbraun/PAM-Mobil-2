@@ -4568,6 +4568,16 @@ body.light{--m2-b:#fff;--m2-p:#f1f2ef;--m2-i:#101314;--m2-l:#2a3338;--m2-l2:#9aa
 .m2 .m2-uek3 button[aria-expanded=true]{background:var(--m2-d);color:var(--m2-dt);border-color:var(--m2-d)}
 .m2-stl{border-bottom:4px solid var(--m2-l);margin:14px 0 10px;padding-bottom:12px}
 .m2-stl .m2-ue{margin-top:0}
+.m2 .m2-fbt{flex:none;min-height:48px;padding:4px 10px;margin:6px 0;gap:5px}
+.m2-hier{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px;border:3px solid #111;border-radius:12px;background:var(--m2-g);color:#111;padding:6px 10px;margin-bottom:12px}
+.m2 .m2-hier>button:first-child{flex:1 1 calc(170px*var(--m2-z));min-width:0;min-height:48px}
+.m2-hier small{display:block;font-weight:700;font-size:calc(15px*var(--m2-z))}
+.m2-hier b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25;overflow-wrap:anywhere}
+.m2 .m2-hier .m2-fbt{background:#111;color:#fff;border-color:#111;margin:0}
+.m2-abg .m2-kast{background:var(--m2-d);color:var(--m2-dt);border-color:var(--m2-d)}
+.m2-fti{font-weight:700;overflow-wrap:anywhere}
+.m2 p.m2-fti{margin:0 0 8px}
+.m2 .m2-kn.m2-ab1{margin-top:12px}
 .m2-stl .m2-hinw{padding:0 0 6px;margin-top:-4px}
 .m2-stl .m2-ue.m2-trenn{border-top:4px solid var(--m2-l);padding-top:12px;margin-top:12px}
 .m2-stl>.m2-li:first-child,.m2-stl>.m2-zr:first-child,.m2-stl>.m2-leer:first-child{border-top:0}
@@ -4706,7 +4716,6 @@ body.m2-auf-neu #m2AufLeiste{display:flex}
 .m2-li>.m2-kast,.m2-li>.m2-kn,.m2-li>svg.m2-ic{flex:none}
 .m2-ab b{font-weight:500;text-decoration:line-through}
 .m2 .m2-kn.m2-dazu{margin-top:12px}
-.m2 .m2-kn.m2-fertig{margin-top:20px}
 .m2 .m2-kn[disabled]{opacity:.45}
 .m2-chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 8px}
 .m2 .m2-chips button{flex:none;min-height:44px;padding:0 15px;border:2px solid var(--m2-l);border-radius:22px;font-weight:600}
@@ -4737,6 +4746,15 @@ body.m2-auf-neu #m2AufLeiste{display:flex}
 .m2-auto span{flex:1;min-width:0}
 .m2 .m2-auto[aria-expanded=true] svg.m2-ic:last-child{transform:rotate(90deg)}
 .m2-auto+.m2-art{margin-top:2px}
+.m2 button.m2-art-k{width:100%;box-sizing:border-box;min-height:52px;padding:9px 12px;background:var(--m2-p);border-bottom:2px solid var(--m2-l)}
+.m2-art-k>svg.m2-ic{flex:none;transform:rotate(-90deg)}
+.m2-azu .m2-art-k>svg.m2-ic{transform:rotate(90deg)}
+.m2 .m2-azu button.m2-art-k{border-bottom:0}
+.m2-azu .m2-art-i{display:none}
+.m2 .m2-art-i>.m2-li{padding-left:12px;padding-right:12px;box-sizing:border-box}
+.m2 .m2-art-i>.m2-zr{padding-left:12px;padding-right:12px;box-sizing:border-box}
+.m2 .m2-art-i>.m2-zr:first-child,.m2 .m2-art-i>.m2-li:first-child{border-top:0}
+.m2-art-i>.m2-leer{padding:10px 12px;border-top:0}
 .m2-fl{display:block;flex:1 1 calc(50% - 6px);min-width:0;font-weight:700;margin-top:10px}
 .m2 .m2-fl input.m2-such{margin:4px 0 0;font-weight:400}
 .m2-blatt .m2-reihe>.m2-fl{margin-top:0}
@@ -4776,6 +4794,8 @@ body.m2-auf-neu #m2AufLeiste{display:flex}
 .m2-bw .m2-n{flex:none;font-variant-numeric:tabular-nums}
 .m2 .m2-bw svg.m2-ic:last-child{transform:rotate(90deg)}
 .m2-li small.m2-fr{margin-top:2px}
+.m2-li small.m2-bo{margin-top:3px;color:var(--m2-i)}
+.m2-bo strong{font-weight:700}
 .m2-alw{display:flex;gap:8px;margin:0 0 6px}
 .m2 .m2-alw .m2-bw{flex:1;min-width:0;margin:0}
 .m2-bw small{display:block;font-weight:600;font-size:calc(15px*var(--m2-z));color:var(--m2-m)}
@@ -5531,7 +5551,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v615';
+const MOB_VERSION='v616';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -9667,6 +9687,8 @@ async function saveFile(){
             const _fotoKennHier=(typeof _fotoKennSammeln==='function')?_fotoKennSammeln([boards,hiddenBoards,_mobileFilteredOut]):null;
             // v306: Formulare an ALLEN Karten einsammeln – zurückgelegt wird unten nach v300.
             const _pbHier=(typeof _pbHierSammeln==='function')?_pbHierSammeln([boards,hiddenBoards,_mobileFilteredOut]):null;
+            // Neue Oberfläche: der Haken „Abgearbeitet“ und die Zeile „Für heute fertig“ – zurückgelegt wird unten nach den Formularen.
+            const _fertigHier=(typeof _m2FertigSammeln==='function')?_m2FertigSammeln([boards,hiddenBoards,_mobileFilteredOut]):null;
             // Lokale Änderung der gerade offenen Task in die sichtbaren Remote-Boards mergen
             if(_savingTaskId){
               const localTask=findTaskById(_savingTaskId);
@@ -9811,6 +9833,8 @@ async function saveFile(){
               try{if(_fotoKennHier)_fotoKennZuruecklegen([boards,hiddenBoards,_mobileFilteredOut],_fotoKennHier);}catch(e){console.warn('[v300] Foto-Kennungen:',e);}
               // v306: …und die Formulare – je Formular die jüngere Fassung, hier Neues bleibt, Löschvermerke gelten.
               try{if(_pbHier)_pbZuruecklegen([boards,hiddenBoards,_mobileFilteredOut],_pbHier);}catch(e){console.warn('[v306] Formulare:',e);}
+              // …und was hier unter „Fertig?“ getippt wurde. Hier nicht Angefasstes bleibt, wie es am PC steht.
+              try{if(_fertigHier)_m2FertigZuruecklegen([boards,hiddenBoards,_mobileFilteredOut],_fertigHier);}catch(e){console.warn('[M2] Fertig:',e);}
               // v306: das offene Formular hängt jetzt an den neuen Objekten (wie Dachplan.rebind oben)
               try{if(typeof _pbOffenNeuBinden==='function')_pbOffenNeuBinden();}catch(e){console.warn('[v306] Formular neu binden (Konflikt):',e);}
             }
@@ -24397,6 +24421,7 @@ async function searchAndConnectFile(){
 var _m2={seite:'start',stAuf:'',stTag:'',stMonat:false,ztVon:null,blatt:'',neuVersion:'',notizZiel:'',uhrSig:'',hinweisSig:'',startHtml:null,alHtml:null};
 const M2_ZULETZT_KEY='pam2_zuletzt';
 const M2_ENTWURF_KEY='pam2_entwurf_';
+const M2_KASTEN_KEY='pam2_kaesten';
 const M2_SEITEN={start:'Start',auftraege:'Aufträge',zettel:'Zettel',mehr:'Mehr'};
 // Ab dieser Breite stehen Hauptseite und Auftrag nebeneinander (Tablet quer).
 const M2_ZWEI_AB='(min-width:1000px)';
@@ -24853,10 +24878,224 @@ function _m2KnopfAuftrag(id,klasse,innen){
   }
   return '<button type="button" class="'+klasse+(da?' m2-da" aria-current="true':'')+'" onclick="_m2Auf(\''+_jsa(id)+'\')">'+innen+'</button>';
 }
+// Ein Auftrag in den Listen unter den Kästchen: antippen öffnet ihn, „Fertig?“ daneben prüft und schließt ab.
+// Ist er fertig, steht links der Haken. Der führt in dasselbe Blatt, dort lässt es sich zurücknehmen.
 function _m2StAuftragHtml(x,stark){
+  const titel=_m2E(x.t.title||'(ohne Titel)'),fertig=_m2FertigStand(x.t);
+  if(fertig)return '<div class="m2-zr m2-abg"><button type="button" class="m2-hk" onclick="_m2FertigBlatt(\''+_jsa(x.t.id)+'\')" aria-label="'+escAttr(fertig.wort+', ändern: '+(x.t.title||'(ohne Titel)'))+'"><span class="m2-kast">'+_m2Ic('ok')+'</span></button>'
+    +_m2KnopfAuftrag(x.t.id,'m2-li','<span><b>'+titel+'</b><small class="m2-stark">'+_m2E(fertig.wort)+'</small></span>'+_m2Ic('vor'))+'</div>';
   const ort=x.board+(x.t.status?(', '+x.t.status):'');
-  return _m2KnopfAuftrag(x.t.id,'m2-li','<span><b>'+_m2E(x.t.title||'(ohne Titel)')+'</b><small>'+_m2E(ort)+'</small>'
-    +(stark?'<small class="m2-stark">'+_m2E(stark)+'</small>':'')+'</span>'+_m2Ic('vor'));
+  return '<div class="m2-zr">'+_m2KnopfAuftrag(x.t.id,'m2-li','<span><b>'+titel+'</b><small>'+_m2E(ort)+'</small>'
+    +(stark?'<small class="m2-stark">'+_m2E(stark)+'</small>':'')+'</span>')+_m2FertigKnopf(x.t)+'</div>';
+}
+function _m2StNoch(l){
+  return l.filter(function(x){return !_m2FertigStand(x.t);});
+}
+function _m2FertigKnopf(t){
+  return '<button type="button" class="m2-kn m2-fbt" onclick="_m2FertigBlatt(\''+_jsa(t.id)+'\')" aria-label="'+escAttr('Fertig hier? '+(t.title||'(ohne Titel)'))+'">'+_m2Ic('ok')+'<span>Fertig?</span></button>';
+}
+// Läuft die Uhr, steht der Auftrag ganz oben auf der Seite, auch wenn er in keinem Kästchen vorkommt.
+function _m2StHierHtml(){
+  const u=_m2UhrStand(),t=u.laeuft?_m2Finde(u.id):null;
+  if(!t)return '';
+  return '<div class="m2-hier"><button type="button" onclick="_m2Auf(\''+_jsa(t.id)+'\')"><small>Hier läuft die Uhr</small><b>'+_m2E(t.title||'(ohne Titel)')+'</b></button>'+_m2FertigKnopf(t)+'</div>';
+}
+
+// ── „Fertig?“ ──
+// Zweierlei: „Für heute fertig“ macht die Uhr aus und schreibt eine Zeile ins Bautagebuch, der Auftrag läuft weiter.
+// „Auftrag abgearbeitet“ macht die Uhr aus und setzt den Haken, den es auch am PC gibt. Verschoben wird nie etwas.
+const M2_HEUTE_FERTIG='Für heute fertig';
+function _m2FertigZeileIst(n){return !!n&&String(n.text||'').trim()===M2_HEUTE_FERTIG;}
+// Die Zeile von heute. Lief danach noch einmal die Uhr, gilt sie nicht mehr: dann ging die Arbeit weiter.
+function _m2HeuteFertig(t){
+  const heute=_m2TagIso(0);
+  let da=null;
+  _m2AufFeld(t.notizVerlauf).forEach(function(n){
+    if(!_m2FertigZeileIst(n))return;
+    const w=_m2AufWann(n.ts);
+    if(w.tag===heute&&(!da||w.min>=da.min))da={n:n,min:w.min,zeit:w.zeit};
+  });
+  if(!da)return null;
+  const u=_m2UhrStand();
+  if(u.laeuft&&u.id===t.id)return null;
+  if(_m2AufFeld(t.zeitEntries).some(function(z){const v=z&&_m2Min(z.von);return !!z&&z.date===heute&&v!==null&&v>da.min;}))return null;
+  return da;
+}
+function _m2FertigStand(t){
+  if(t.abgearbeitet)return {art:'ganz',wort:'Abgearbeitet'};
+  const f=_m2HeuteFertig(t);
+  return f?{art:'heute',wort:M2_HEUTE_FERTIG+(f.zeit?(', '+f.zeit+' Uhr'):'')}:null;
+}
+// Am Haus selbst gibt es den Haken „Abgearbeitet“ auch am PC nicht.
+function _m2FertigGanzGeht(t){
+  return !(_m2AufArt(t)==='immobilie'&&!t.objektId);
+}
+function _m2AufFertigZeile(gut,wort,klein,knopf){
+  return '<div class="m2-li"><span class="m2-kast">'+(gut?_m2Ic('ok'):'')+'</span><span><b>'+_m2E(wort)+'</b>'+(klein?'<small>'+_m2E(klein)+'</small>':'')+'</span>'+(knopf||'')+'</div>';
+}
+function _m2FertigBlatt(id){
+  if(id)_m2.fertigId=id;
+  const t=_m2Finde(_m2.fertigId);if(!t)return;
+  const u=_m2UhrStand(),hier=u.laeuft&&u.id===t.id,stand=_m2FertigStand(t);
+  const uhr=hier?_m2AufFertigZeile(false,'Die Uhr läuft noch','seit '+_m2UhrZeit(t.id),'<button type="button" class="m2-kn" onclick="_m2FertigUhr()">'+_m2Ic('stop')+'<span>Stopp</span></button>'):'';
+  const ganz=_m2FertigGanzGeht(t)?('<button type="button" class="m2-kn m2-breit" onclick="_m2FertigGanz()">'+_m2Ic('ok')+'<span>Auftrag abgearbeitet</span></button>'
+    +'<p class="m2-hinw">Uhr aus und der Haken „Abgearbeitet“ wie am PC.'+(t.reGeschrieben?'':' Die Rechnung fehlt dann noch.')+'</p>'):'';
+  let h=_m2BlattKopf('Fertig hier?')+'<p class="m2-fti">'+_m2E(t.title||'(ohne Titel)')+'</p>';
+  if(stand){
+    h+=_m2AufFertigZeile(true,stand.wort,'','')+uhr
+      +'<button type="button" class="m2-kn m2-breit m2-ab1" onclick="_m2FertigZurueck()">'+_m2Ic('x')+'<span>Doch noch nicht fertig</span></button>'
+      +'<p class="m2-hinw">'+(stand.art==='ganz'?'Der Haken „Abgearbeitet“ geht wieder weg, auch am PC.':'Die Zeile im Bautagebuch geht wieder weg.')+'</p>'
+      +(stand.art==='ganz'?'':ganz);
+    _m2BlattAuf('fertig','Fertig hier?',h);
+    return;
+  }
+  const heute=_m2TagIso(0);
+  let fo=0,no=0;
+  _m2AufFeld(t.fotos).forEach(function(f){if(f&&_m2AufWann(f.ts).tag===heute)fo++;});
+  _m2AufFeld(t.notizVerlauf).forEach(function(n){if(n&&!_mtbIsSys(n.text)&&!_m2FertigZeileIst(n)&&_m2AufWann(n.ts).tag===heute)no++;});
+  const punkte=_m2AufFeld(t.checkliste).filter(function(c){return !!c;}),offen=punkte.filter(function(c){return !c.done;}).length;
+  let vb=[];try{if(typeof _fsVbLaufende==='function')vb=_fsVbLaufende(t)||[];}catch(e){vb=[];}
+  if(hier)h+=uhr;
+  else if(u.laeuft)h+=_m2AufFertigZeile(true,'Die Uhr läuft bei einem anderen Auftrag',u.titel,'');
+  else h+=_m2AufFertigZeile(true,'Die Uhr steht','','');
+  h+=_m2AufFertigZeile(fo>0,fo?('Heute '+fo+(fo===1?' Foto':' Fotos')):'Heute noch kein Foto','',fo?'':'<button type="button" class="m2-kn" onclick="_m2FertigFoto()">'+_m2Ic('cam')+'<span>Foto</span></button>');
+  h+=_m2AufFertigZeile(no>0,no?('Heute '+no+(no===1?' Notiz':' Notizen')):'Heute noch keine Notiz','',no?'':'<button type="button" class="m2-kn" onclick="_m2FertigNotiz()">'+_m2Ic('stift')+'<span>Notiz</span></button>');
+  if(punkte.length)h+=_m2AufFertigZeile(!offen,offen?(offen+(offen===1?' Punkt ist':' Punkte sind')+' noch offen'):'Alle Punkte sind erledigt','','');
+  vb.forEach(function(x){
+    if(!x)return;
+    const name=String(x.name||'Besichtigung');
+    h+=_m2AufFertigZeile(false,x.heute?(name+' läuft noch'):(name+': Ende fehlt'),x.heute?('seit '+String(x.beginn||'')+' Uhr'):('vom '+String(x.datum||'')),'<button type="button" class="m2-kn" onclick="_m2FertigVb('+(+x.bi)+')">'+(x.heute?'Beenden':'Eintragen')+'</button>');
+  });
+  h+='<button type="button" class="m2-kn m2-ge m2-breit m2-ab1" onclick="_m2FertigHeute()">'+_m2Ic('ok')+'<span>Für heute fertig</span></button>'
+    +'<p class="m2-hinw">Uhr aus und eine Zeile ins Bautagebuch. Der Auftrag geht weiter.</p>'+ganz;
+  _m2BlattAuf('fertig','Fertig hier?',h);
+}
+function _m2FertigUhr(){
+  _gtbStop();
+  _m2FertigBlatt();
+}
+// Eine Notiz geht von hier aus, ohne den Auftrag zu öffnen. Nach dem Sichern steht dieses Blatt wieder da.
+function _m2FertigNotiz(){
+  if(!_m2Finde(_m2.fertigId))return;
+  _m2.zielId=_m2.fertigId;
+  _m2NotizBlatt();
+}
+// Foto und Besichtigung gehören in den offenen Auftrag. Ging er nicht gleich auf (erst wird gesichert), geht es dort weiter.
+function _m2FertigOeffnen(){
+  const id=_m2.fertigId;
+  _m2Auf(id);
+  return currentTaskId===id&&_m2Sichtbar('detailScreen');
+}
+function _m2FertigFoto(){
+  if(_m2FertigOeffnen())_m2AufFoto();
+}
+function _m2FertigVb(bi){
+  if(_m2OffNein(_m2Finde(_m2.fertigId)))return;
+  if(_m2FertigOeffnen())_m2AufVbEnde(bi);
+}
+// Sichert. Läuft hier die Uhr, wird sie dabei gestoppt und das Wort für die Meldung kommt zurück. Die Meldung vom
+// Stoppen läge unter der eigenen, deshalb geht sie weg.
+function _m2FertigMeldungen(){
+  return Array.prototype.slice.call(document.querySelectorAll('.toast'));
+}
+function _m2FertigSichern(t){
+  const u=_m2UhrStand();
+  if(!u.laeuft||u.id!==t.id){forceSave();return '';}
+  const war=_m2FertigMeldungen();
+  _gtbStop();
+  _m2FertigMeldungen().forEach(function(x){if(war.indexOf(x)<0)x.remove();});
+  const z=_m2AufFeld(t.zeitEntries).slice(-1)[0];
+  return '. Uhr aus'+((z&&z.von&&z.bis)?(', '+z.von+' bis '+z.bis+' Uhr'):'');
+}
+function _m2FertigHeute(){
+  const t=_m2Finde(_m2.fertigId);if(!t)return;
+  if(!Array.isArray(t.notizVerlauf))t.notizVerlauf=[];
+  const n={ts:new Date().toISOString(),text:M2_HEUTE_FERTIG};
+  t.notizVerlauf.push(n);
+  _m2OffMerken(n);
+  const uhr=_m2FertigSichern(t);
+  _m2BlattZu();
+  _m2StartZeichnen();
+  toast(M2_HEUTE_FERTIG+uhr,'success',3000);
+}
+function _m2FertigGanz(){
+  const t=_m2Finde(_m2.fertigId);if(!t)return;
+  if(_m2OffNein(t))return;
+  t.abgearbeitet=true;
+  const uhr=_m2FertigSichern(t);
+  _m2BlattZu();
+  _m2StartZeichnen();
+  toast('Auftrag abgearbeitet'+uhr,'success',3000);
+}
+// Verdrückt: der Haken geht wieder weg, bei „Für heute fertig“ die eine Zeile, die gerade gilt.
+function _m2FertigZurueck(){
+  const t=_m2Finde(_m2.fertigId);if(!t)return;
+  if(t.abgearbeitet){
+    if(_m2OffNein(t))return;
+    t.abgearbeitet=false;
+  }else{
+    const da=_m2HeuteFertig(t);
+    if(!da){_m2FertigBlatt();return;}
+    if(!_m2OffNeu(da.n)&&_m2OffNein(t))return;
+    t.notizVerlauf=t.notizVerlauf.filter(function(n){return n!==da.n;});
+  }
+  forceSave();
+  _m2BlattZu();
+  _m2StartZeichnen();
+  toast('Wieder offen','success',2200);
+}
+// Hat inzwischen der PC gespeichert, gilt beim Zusammenführen sein Stand. Was hier seit dem letzten Abgleich unter
+// „Fertig?“ getippt wurde, wird deshalb vorher eingesammelt und danach wieder eingetragen: der Haken, eine neue Zeile
+// „Für heute fertig“ und eine zurückgenommene. Alles andere bleibt, wie es am PC steht, auch ein dort weggenommener Haken.
+function _m2FertigOhne(l,andere){
+  return l.filter(function(n){return !andere.some(function(a){return String(a.ts||'')===String(n.ts||'');});});
+}
+function _m2FertigSammeln(toepfe){
+  const m={},gesehen={};
+  if(!_mobSnap)return m;
+  (toepfe||[]).forEach(function(topf){
+    Object.keys(topf||{}).forEach(function(bn){
+      const arr=topf[bn];if(!Array.isArray(arr))return;
+      arr.forEach(function(t){
+        if(!t||!t.id||gesehen[t.id])return;
+        gesehen[t.id]=1;
+        const roh=_mobSnap.get(t.id);
+        if(!roh)return;
+        const hier=_m2AufFeld(t.notizVerlauf).filter(_m2FertigZeileIst);
+        // Die meisten Aufträge haben weder Haken noch Zeile. Dann muss auch nichts verglichen werden.
+        if(!t.abgearbeitet&&!hier.length&&!/"abgearbeitet":(?!false|null)/.test(roh)&&roh.indexOf(M2_HEUTE_FERTIG)<0)return;
+        let war=null;try{war=JSON.parse(roh);}catch(e){war=null;}
+        if(!war)return;
+        const alt=_m2AufFeld(war.notizVerlauf).filter(_m2FertigZeileIst);
+        const neu=_m2FertigOhne(hier,alt),weg=_m2FertigOhne(alt,hier).map(function(n){return String(n.ts||'');});
+        const v={};
+        if(!!t.abgearbeitet!==!!war.abgearbeitet)v.haken=!!t.abgearbeitet;
+        if(neu.length)v.neu=neu;
+        if(weg.length)v.weg=weg;
+        if(Object.keys(v).length)m[t.id]=v;
+      });
+    });
+  });
+  return m;
+}
+function _m2FertigZuruecklegen(toepfe,m){
+  if(!m||!Object.keys(m).length)return;
+  (toepfe||[]).forEach(function(topf){
+    Object.keys(topf||{}).forEach(function(bn){
+      const arr=topf[bn];if(!Array.isArray(arr))return;
+      arr.forEach(function(t){
+        const v=(t&&t.id)?m[t.id]:null;
+        if(!v)return;
+        if(typeof v.haken==='boolean'&&!!t.abgearbeitet!==v.haken)t.abgearbeitet=v.haken;
+        if(!v.neu&&!v.weg)return;
+        const l=_m2AufFeld(t.notizVerlauf).filter(function(n){return !(v.weg&&_m2FertigZeileIst(n)&&v.weg.indexOf(String(n.ts||''))>=0);});
+        (v.neu||[]).forEach(function(n){
+          if(!l.some(function(x){return _m2FertigZeileIst(x)&&String(x.ts||'')===String(n.ts||'');}))l.push(n);
+        });
+        t.notizVerlauf=l;
+      });
+    });
+  });
 }
 // Wiederkehrende Leistungen am Objekt: fett die Leistung, darunter das Haus. Abgehakt wird gleich hier.
 function _m2StObjekteHtml(obj){
@@ -24906,7 +25145,9 @@ function _m2StListeHtml(k,g,obj,anr){
   if(k==='obj')return _m2StObjekteHtml(obj)||'<div class="m2-leer">Keine Leistung ist dran.</div>';
   const nichts={ueb:'Nichts überfällig.',heu:'Heute ist nichts fällig.',ausf:'Heute ist keine Ausführung geplant.',ina:'Kein Auftrag ist in Ausführung.'};
   if(!g[k].length)return '<div class="m2-leer">'+nichts[k]+'</div>';
-  return g[k].map(function(x){
+  // Was fertig ist, rutscht nach unten und bleibt mit Haken stehen.
+  const offen=_m2StNoch(g[k]),fertig=g[k].filter(function(x){return offen.indexOf(x)<0;});
+  return offen.concat(fertig).map(function(x){
     return _m2StAuftragHtml(x,(k==='ueb')?_m2StSeitWort(x.t,zeit):((k==='heu')?_m2FaelligArt(x.t,zeit.heute):((k==='ausf')?'Ausführung heute':'')));
   }).join('');
 }
@@ -24980,8 +25221,9 @@ function _m2StartHtml(){
   let obj=[];
   try{obj=_tuMobSammle()||[];}catch(e){obj=[];}
   let leist=0;obj.forEach(function(x){leist+=_m2AufFeld(x.leistungen).length;});
-  const zahl={ueb:g.ueb.length,heu:g.heu.length,ausf:g.ausf.length,ina:g.ina.length,obj:leist,anr:anr.length};
-  let h='<div class="m2-uek m2-uek3">';
+  // Gezählt wird, was noch offen ist: Abgearbeitetes und für heute Fertiges zählt nicht mit.
+  const zahl={ueb:_m2StNoch(g.ueb).length,heu:_m2StNoch(g.heu).length,ausf:_m2StNoch(g.ausf).length,ina:_m2StNoch(g.ina).length,obj:leist,anr:anr.length};
+  let h=_m2StHierHtml()+'<div class="m2-uek m2-uek3">';
   M2_ST_KASTEN.forEach(function(k){
     h+='<button type="button" aria-expanded="'+(_m2.stAuf===k[0])+'" onclick="_m2StKlapp(\''+_jsa(k[0])+'\')"><b>'+zahl[k[0]]+'</b><span>'+k[1]+'</span></button>';
   });
@@ -25067,6 +25309,7 @@ function _m2UhrZeichnen(){
       else ziel.innerHTML=(ort!=='Auftrag'||u.laeuft)?_m2UhrKnopf(u,ort):'';
     });
     _m2AlZeichnen();
+    _m2StartZeichnen();
     if(_m2.blatt==='uhr')_m2UhrBlatt();
   }else if(u.laeuft)_m2UhrZeitSetzen(u.id);
   if(u.laeuft&&!_m2.uhrTakt)_m2.uhrTakt=setInterval(_m2UhrTick,1000);
@@ -25253,7 +25496,7 @@ const M2_BLATT_NEU={
   hausauf:function(){_m2AufHausAufBlatt();},leistungen:function(){_m2AufLeistBlatt();},eingang:function(){_m2AufEingangBlatt();},
   aendern:function(){_m2AufAendernBlatt();},weiter:function(){_m2AufWeiterBlatt();},fotomehr:function(){_m2AufFotoMehr();},
   form:function(){_m2AufFormBlatt();},formmehr:function(){_m2AufFormMehrBlatt(_m2.aufForm);},
-  festhalten:function(){_m2Festhalten(false);},ziel:function(){_m2ZielBlatt(_m2.zielZurueck);},
+  fertig:function(){_m2FertigBlatt();},festhalten:function(){_m2Festhalten(false);},ziel:function(){_m2ZielBlatt(_m2.zielZurueck);},
   anrgew:function(){_m2AnrGewBlatt();},anrtisch:function(){_m2AnrTischBlatt();}
 };
 function _m2BlattRolle(){
@@ -25378,7 +25621,9 @@ function _m2NotizSichern(){
   t.notizVerlauf.push({ts:new Date().toISOString(),text:text});
   forceSave();
   _m2EntwurfMerken('notiz','');
+  const vor=(_m2.blattWeg||[]).slice(-1)[0];
   _m2BlattZu();
+  if(vor&&vor.name==='fertig')_m2FertigBlatt();
   toast('Notiz gesichert bei „'+(t.title||'(ohne Titel)')+'“','success',2600);
 }
 function _m2ZettelBlatt(){
@@ -25667,6 +25912,14 @@ function _m2AlAbz(wort){
 // Mit Text: Titel, der Text auf zwei Zeilen gekürzt, die Angaben. Kurz: Titel, Kennzeichen und
 // Termin. Der Pfeil rechts klappt den ganzen Text auf und zu. Ob er nötig ist, wird nach dem
 // Zeichnen gemessen (_m2AlPfeile). In der kurzen Ansicht hat ihn jede Zeile.
+// Wo der Auftrag liegt, in einer eigenen Zeile und beschriftet. Steht das Board schon darüber, genügt die Spalte.
+function _m2AlOrtHtml(board,t){
+  const klein=[],sp=String(t.status||'').trim();
+  if(board)klein.push('Board: <strong>'+_m2E(board)+'</strong>');
+  if(sp)klein.push('Spalte: <strong>'+_m2E(sp)+'</strong>');
+  return klein.length?('<small class="m2-bo">'+klein.join(', ')+'</small>'):'';
+}
+// mitBoard: true zeigt Board und Spalte, 'spalte' nur die Spalte, false nichts davon (beides steht dann schon darüber).
 function _m2AlZeile(x,ctx,mitBoard){
   if(ctx.platz<=0){ctx.weg++;return '';}
   ctx.platz--;
@@ -25680,7 +25933,6 @@ function _m2AlZeile(x,ctx,mitBoard){
   if(ctx.uhrId&&ctx.uhrId===t.id)abz+=_m2AlAbz('Uhr läuft'+(ctx.uhrZeit?(' '+ctx.uhrZeit):''));
   if(t.spaeterBearbeiten)abz+=_m2AlAbz('Später');
   if(t.mobilAusblenden)abz+=_m2AlAbz('Ausgeblendet');
-  if(x.art==='spalte')abz+=_m2AlAbz('Spalte: '+(String(t.status||'').trim()||'ohne Namen'));
   if(voll&&t.objektId)abz+=_m2AlAbz('Am Haus');
   else if(voll){
     let n=0;try{n=_qaAufAnzahl(t.id)||0;}catch(e){n=0;}
@@ -25690,13 +25942,11 @@ function _m2AlZeile(x,ctx,mitBoard){
   if(offline)abz+=_m2AlAbz('Offline');
   const klein=[];
   if(w.wort)klein.push(w.wort);
-  if(voll){
-    if(mitBoard){if(x.board)klein.push(x.board);}
-    else{const an=_m2AlAngelegt(t,ctx.z);if(an)klein.push('angelegt '+an);}
-  }
+  if(voll&&mitBoard!==true){const an=_m2AlAngelegt(t,ctx.z);if(an)klein.push('angelegt '+an);}
+  const ort=mitBoard?_m2AlOrtHtml(mitBoard===true?x.board:'',t):'';
   const info=abz+_m2E(klein.join(', '));
   return '<div class="m2-zr m2-alz'+(auf?' m2-alauf':'')+(kurz?' m2-alkurz':'')+'">'
-    +_m2KnopfAuftrag(t.id,'m2-li','<span><b>'+_m2E(titel)+'</b>'+((was&&voll)?'<small class="m2-txt">'+_m2E(was)+'</small>':'')+(info?'<small class="m2-fr">'+info+'</small>':'')+'</span>')
+    +_m2KnopfAuftrag(t.id,'m2-li','<span><b>'+_m2E(titel)+'</b>'+((was&&voll)?'<small class="m2-txt">'+_m2E(was)+'</small>':'')+(info?'<small class="m2-fr">'+info+'</small>':'')+ort+'</span>')
     +'<span class="m2-alk">'
     +((adr&&voll)?'<a class="m2-rnd" target="_blank" rel="noopener" href="'+escAttr(_mAdrNavHref(adr))+'" aria-label="'+escAttr('Route zu '+titel)+'">'+_m2Ic('weg')+'</a>':'')
     +'<button type="button" class="m2-rnd m2-pf" aria-expanded="'+auf+'" onclick="_m2AlKlapp(\''+_jsa(t.id)+'\')" aria-label="'+escAttr((auf?'Zuklappen: ':'Mehr zeigen: ')+titel)+'">'+_m2Ic('vor')+'</button>'
@@ -25718,11 +25968,8 @@ function _m2AlLeseZeile(x,ctx){
   ctx.platz--;
   const t=x.t;
   const was=String(t.schadensbild||'').trim()||String(t.adresse||'').trim();
-  const klein=[];
-  if(x.board)klein.push(x.board);
-  const st=String(t.status||'').trim();if(st)klein.push(st);
   return '<button type="button" class="m2-li" onclick="_ansehenAuf(\''+_jsa(t.id)+'\')"><span><b>'+_m2E(t.title||'(ohne Titel)')+'</b>'+(was?'<small>'+_m2E(was)+'</small>':'')
-    +'<small class="m2-fr">'+_m2AlAbz(x.art==='archiv'?'Archiv':'Liegt nur am PC')+_m2E(klein.join(', '))+'</small></span>'+_m2Ic('vor')+'</button>';
+    +'<small class="m2-fr">'+_m2AlAbz(x.art==='archiv'?'Archiv':'Liegt nur am PC')+'</small>'+_m2AlOrtHtml(x.board,t)+'</span>'+_m2Ic('vor')+'</button>';
 }
 // Eine Zeile unter dem Suchfeld: links das Board, klein darunter die Spalte, rechts „Kurz“.
 function _m2AlKnopfHtml(w){
@@ -25813,7 +26060,7 @@ function _m2AlSucheHtml(w,q,ctx){
   lesen.sort(function(a,b){return ((a.art==='archiv')?1:0)-((b.art==='archiv')?1:0)||(a.nr-b.nr);});
   let h=_m2AlKnopfHtml(w);
   if(w.art==='board'){
-    h+=_m2AlGruppeHtml('In '+w.board,offen.filter(function(x){return x.board===w.board;}),ctx,false)
+    h+=_m2AlGruppeHtml('In '+w.board,offen.filter(function(x){return x.board===w.board;}),ctx,'spalte')
       +_m2AlGruppeHtml('In anderen Boards',offen.filter(function(x){return x.board!==w.board;}),ctx,true);
   }else if(w.art==='ueberf'){
     h+=_m2AlGruppeHtml('Überfällig',offen.filter(function(x){return x.w.ueberf;}),ctx,true)
@@ -25995,7 +26242,7 @@ function _m2AnzeigeHell(hell){
 // Alles zu einem Auftrag auf einer Seite. Die bisherige Auftrag-Seite bleibt darunter
 // bestehen und wird weiter vom alten Programm gezeichnet. Was es hier noch nicht neu gibt,
 // öffnet sich dort; der Knopf oben links führt von dort hierher zurück.
-// „Festgehalten“ ist nach Art sortiert, je Art ein Kasten: Schlüssel, Wort, Zeichen und wie viele davon gleich dastehen.
+// Das Bautagebuch ist nach Art sortiert, je Art ein Kasten: Schlüssel, Wort, Zeichen und wie viele davon gleich dastehen.
 // Der Rest kommt mit einem Knopf am Ende des Kastens.
 const M2_FEST_ARTEN=[['fotos','Fotos','cam',9],['notizen','Notizen','stift',5],['zeiten','Zeiten','uhr',5],['formulare','Formulare','form',5],['punkte','Dachplan-Punkte','dach',5]];
 // Zeilen, die PAM am PC oder am Handy selbst in den Verlauf schreibt. Dieselben Anfänge wie am PC. Eingetragene Anrufe
@@ -26062,6 +26309,11 @@ function _m2AufKurz(text,max){
 }
 function _m2AufMinuten(z){
   try{return parseMinutes(String(z.von||''),String(z.bis||''))||0;}catch(e){return 0;}
+}
+// So heißt die Beschreibung am PC: am Auftrag „Schadensmeldung / Beschreibung“, an Aufgaben und am Haus nur „Beschreibung“.
+function _m2AufMeldName(t){
+  const art=_m2AufArt(t);
+  return (art==='notiz'||(art==='immobilie'&&!t.objektId))?'Beschreibung':'Schadensmeldung / Beschreibung';
 }
 function _m2AufMeldung(t){
   const d=String((t&&t.desc)||'').trim();
@@ -26163,15 +26415,15 @@ function _m2AufKopfHtml(t){
 }
 function _m2AufMeldungHtml(t){
   const m=_m2AufMeldung(t);
-  return '<button type="button" class="m2-meld" onclick="_m2AufMeldungBlatt()"><b>Meldung</b><span>'+(m?_m2E(m):'Noch nichts eingetragen. Antippen zum Schreiben.')+'</span></button>';
+  return '<button type="button" class="m2-meld" onclick="_m2AufMeldungBlatt()"><b>'+_m2AufMeldName(t)+'</b><span>'+(m?_m2E(m):'Noch nichts eingetragen. Antippen zum Schreiben.')+'</span></button>';
 }
 function _m2AufVorherHtml(t){
   let dz=null;try{dz=_mDzModus(t);}catch(e){dz=null;}
   if(!dz||!dz.modus)return '';
   const liste=(dz.liste||[]).filter(function(x){return x&&String(x.text||x.haus||'').trim();});
   if(!liste.length&&dz.modus!=='bearbeiten')return '';
-  let h='<div class="m2-vw">'+(_m2AufBereichDa('Dachzugang')?'<button type="button" class="m2-aend" onclick="_m2AufVorherBlatt()">'+(dz.modus==='bearbeiten'?'Ändern':'Mehr')+'</button>':'')+'<b>Vorher wissen</b>';
-  if(!liste.length)return h+'<p>Noch nichts eingetragen zu Dachzugang und Hinweisen.</p></div>';
+  let h='<div class="m2-vw">'+(_m2AufBereichDa('Dachzugang')?'<button type="button" class="m2-aend" onclick="_m2AufVorherBlatt()">'+(dz.modus==='bearbeiten'?'Ändern':'Mehr')+'</button>':'')+'<b>Dachzugang &amp; Hinweise</b>';
+  if(!liste.length)return h+'<p>Noch nichts eingetragen.</p></div>';
   h+='<ul>';
   liste.forEach(function(x){
     const haus=String(x.haus||'').trim(),text=String(x.text||'').trim();
@@ -26179,17 +26431,53 @@ function _m2AufVorherHtml(t){
   });
   return h+'</ul></div>';
 }
+// ── Kästen zuklappen ──
+// Die Kopfzeile klappt den Kasten zu und wieder auf. Das Gerät merkt es sich je Art, für alle Aufträge.
+function _m2AufKastenMerk(){
+  if(_m2.kasten)return _m2.kasten;
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(M2_KASTEN_KEY)||'null');}catch(e){o=null;}
+  const m={};
+  if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(function(k){if(o[k]===true)m[k]=true;});
+  _m2.kasten=m;
+  return m;
+}
+function _m2AufKastenTipp(art){
+  const t=_m2AufT(),m=_m2AufKastenMerk();
+  let gleich=false;
+  try{gleich=!!t&&_m2AufHtml(t)===_m2.aufHtml;}catch(e){gleich=false;}
+  if(m[art])delete m[art];else m[art]=true;
+  try{localStorage.setItem(M2_KASTEN_KEY,JSON.stringify(m));}catch(e){}
+  // Umgeklappt wird nur dieser Kasten, die Seite bleibt stehen: sonst lüden alle kleinen Bilder noch einmal.
+  const k=_m2El('m2Art_'+art),b=(k&&k.querySelector)?k.querySelector('.m2-art-k'):null;
+  if(!gleich||!b){_m2AufZeichnen();return;}
+  k.classList.toggle('m2-azu',!!m[art]);
+  b.setAttribute('aria-expanded',m[art]?'false':'true');
+  _m2.aufHtml=_m2AufHtml(t);
+}
+// Kopf eines Kastens samt Anfang vom Inhalt. Zu macht ihn M2_KASTEN_ENDE.
+function _m2AufKastenAuf(art,wort,bild,zahl){
+  const zu=!!_m2AufKastenMerk()[art];
+  return '<div class="m2-art'+(zu?' m2-azu':'')+'" id="m2Art_'+art+'"><button type="button" class="m2-art-k" aria-expanded="'+(zu?'false':'true')+'" onclick="_m2AufKastenTipp(\''+_jsa(art)+'\')"><span class="m2-art-s">'+_m2Ic(bild)+'</span><h3>'+_m2E(wort)+'</h3>'+(zahl===''?'':'<span class="m2-n">'+_m2E(zahl)+'</span>')+_m2Ic('vor')+'</button><div class="m2-art-i">';
+}
+const M2_KASTEN_ENDE='</div></div>';
+// Zwei Kästen: die Checkliste zum Abhaken, die auch am Handy wächst, und die Aufgaben vom PC mit den wiederkehrenden Leistungen.
 function _m2AufZutunHtml(t){
   const ck=(t.checkliste||[]),pc=(t.aufgaben||[]);
   const zahl=ck.filter(function(c){return !!c;}).length;
   const fertig=ck.filter(function(c){return c&&c.done;}).length;
-  let h='<h2 class="m2-ue">Zu tun'+(zahl?'<span>'+fertig+' von '+zahl+' erledigt</span>':'')+'</h2>';
+  let h=_m2AufKastenAuf('checkliste','Checkliste','ok',zahl?(fertig+' von '+zahl):'');
   ck.forEach(function(c,i){
     if(!c)return;
     const text=String(c.text||'').trim()||'Punkt ohne Text';
     h+='<div class="m2-zr"><button type="button" class="m2-hk" role="checkbox" aria-checked="'+(c.done?'true':'false')+'" aria-label="'+escAttr((c.done?'Wieder offen: ':'Erledigt: ')+text)+'" onclick="_m2AufHaken('+i+')"><span class="m2-kast">'+(c.done?_m2Ic('ok'):'')+'</span></button>'
       +'<button type="button" class="m2-li'+(c.done?' m2-ab':'')+'" onclick="_m2AufPunktBlatt('+i+')"><span><b>'+_m2E(text)+'</b>'+(c.done?'<small>erledigt</small>':'')+'</span></button></div>';
   });
+  if(!zahl)h+='<p class="m2-leer">Noch nichts eingetragen.</p>';
+  h+='<button type="button" class="m2-art-f" onclick="_m2AufPunktBlatt(-1)"><span>Punkt dazu</span>'+_m2Ic('plus')+'</button>'+M2_KASTEN_ENDE;
+  const leist=_m2AufFeld(t.turnusListe).filter(Boolean),auf=pc.filter(Boolean).length+(leist.length?1:0);
+  if(!auf)return h;
+  h+=_m2AufKastenAuf('aufgaben','Aufgaben','kal',auf);
   const termine=_m2AufBereichDa('Termine');
   pc.forEach(function(a){
     if(!a)return;
@@ -26199,14 +26487,12 @@ function _m2AufZutunHtml(t){
     const innen=_m2Ic(a.erledigt?'ok':'kal')+'<span><b>'+_m2E(was)+'</b><small>Aufgabe vom PC'+_m2E(wann)+(a.erledigt?', erledigt':'')+'</small></span>';
     h+=termine?('<button type="button" class="m2-li m2-pc" onclick="_m2AufTermineBlatt()">'+innen+_m2Ic('vor')+'</button>'):('<div class="m2-li m2-pc">'+innen+'</div>');
   });
-  const leist=_m2AufFeld(t.turnusListe).filter(Boolean);
   if(leist.length){
     let dran=0;
     try{dran=leist.filter(function(l){return _tuFaellig(l);}).length;}catch(e){dran=0;}
     h+='<button type="button" class="m2-li" onclick="_m2AufLeistBlatt()">'+_m2Ic('kal')+'<span><b>Wiederkehrende Leistungen</b><small>'+(dran?(dran+' von '+leist.length+(dran===1?' ist dran':' sind dran')):'gerade ist keine dran')+'</small></span>'+_m2Ic('vor')+'</button>';
   }
-  if(!zahl&&!pc.length&&!leist.length)h+='<p class="m2-leer">Noch nichts eingetragen.</p>';
-  return h+'<button type="button" class="m2-kn m2-breit m2-dazu" onclick="_m2AufPunktBlatt(-1)">'+_m2Ic('plus')+'<span>Punkt dazu</span></button>';
+  return h+M2_KASTEN_ENDE;
 }
 // Wie ein Formular im Auftrag heißt: die Art, dazu ein eigener Name, wenn er nicht nur
 // der Name der Karte ist. Klein darunter, woran sich zwei gleiche unterscheiden lassen.
@@ -26237,7 +26523,7 @@ function _m2AufVonPam(text){
   const s=String(text||'');
   return _mtbIsSys(s)||M2_AUF_VON_PAM.some(function(r){return r.test(s);});
 }
-// Alles Festgehaltene nach Art, je Art das Neueste zuerst. Was keinen Tag hat, steht am Ende.
+// Das Bautagebuch nach Art, je Art das Neueste zuerst. Was keinen Tag hat, steht am Ende.
 function _m2AufSammeln(t){
   const r={fotos:[],notizen:[],auto:[],zeiten:[],formulare:[],punkte:[]};
   const nimm=function(art,w,i,x){r[art].push({tag:w.tag,min:w.min,zeit:w.zeit,i:i,x:x});};
@@ -26306,14 +26592,14 @@ function _m2AufArtFuss(t,art){
 }
 function _m2AufVerlaufHtml(t){
   const r=_m2AufSammeln(t),alle=_m2.aufAlle||{};
-  let h='<h2 class="m2-ue m2-fest">Festgehalten</h2>';
+  let h='<h2 class="m2-ue m2-fest">Bautagebuch</h2>';
   M2_FEST_ARTEN.forEach(function(a){
     const l=r[a[0]],n=l.length;if(!n)return;
     const lang=n>a[3],offen=lang&&!!alle[a[0]];
-    h+='<div class="m2-art" id="m2Art_'+a[0]+'"><div class="m2-art-k"><span class="m2-art-s">'+_m2Ic(a[2])+'</span><h3>'+a[1]+'</h3><span class="m2-n">'+n+'</span></div>'
+    h+=_m2AufKastenAuf(a[0],a[1],a[2],n)
       +_m2AufArtZeilen(t,a[0],(lang&&!offen)?l.slice(0,a[3]):l)
       +(lang?'<button type="button" class="m2-art-f" onclick="_m2AufAlleZeigen(\''+_jsa(a[0])+'\')" aria-expanded="'+(offen?'true':'false')+'"><span>'+(offen?'Weniger zeigen':('Alle '+n+' '+a[1]+' zeigen'))+'</span>'+_m2Ic(offen?'zur':'vor')+'</button>':'')
-      +_m2AufArtFuss(t,a[0])+'</div>';
+      +_m2AufArtFuss(t,a[0])+M2_KASTEN_ENDE;
   });
   const na=r.auto.length;
   if(na){
@@ -26321,7 +26607,7 @@ function _m2AufVerlaufHtml(t){
     h+='<button type="button" class="m2-auto" onclick="_m2AufAutoTipp()" aria-expanded="'+(auf?'true':'false')+'">'+_m2Ic('rad')+'<span>'+(na===1?'1 automatischer Eintrag':(na+' automatische Einträge'))+' von PAM</span>'+_m2Ic('vor')+'</button>';
     if(auf)h+='<div class="m2-art">'+r.auto.map(_m2AufNotizZeile).join('')+'</div>';
   }
-  if(!na&&!M2_FEST_ARTEN.some(function(a){return r[a[0]].length;}))h+='<p class="m2-leer">Hier ist noch nichts festgehalten.</p>';
+  if(!na&&!M2_FEST_ARTEN.some(function(a){return r[a[0]].length;}))h+='<p class="m2-leer">Im Bautagebuch steht noch nichts.</p>';
   return h;
 }
 // Aufgeklappt sind die automatischen Einträge, wenn es unter „Mehr“ so eingestellt ist. Antippen gilt nur für diesen Auftrag.
@@ -26331,7 +26617,7 @@ function _m2AufNachZeile(klick,bild,wort,zahl){
 }
 function _m2AufNachHtml(t){
   let h='<h2 class="m2-ue" id="m2AufNach">Nachschlagen</h2>';
-  if(_m2AufBereichDa('Kontakte'))h+=_m2AufNachZeile('_m2AufKontakteBlatt()','tel','Kontakte',_m2AufFeld(t.kontakte).filter(Boolean).length);
+  if(_m2AufBereichDa('Kontakte'))h+=_m2AufNachZeile('_m2AufKontakteBlatt()','tel','Ansprechpartner',_m2AufFeld(t.kontakte).filter(Boolean).length);
   if(_m2AufBereichDa('Anhaenge'))h+=_m2AufNachZeile('_m2AufDokBlatt()','ordner','Dokumente und Links',(t.attachments||[]).length);
   if(_m2AufBereichDa('EMails')){let n=0;try{n=_mailListe(t).length;}catch(e){n=0;}h+=_m2AufNachZeile('_m2AufMailsBlatt()','zettel','E-Mails',n);}
   if(_m2AufBereichDa('Termine')){let n=0;try{n=_mtEintraege(t).length;}catch(e){n=0;}h+=_m2AufNachZeile('_m2AufTermineBlatt()','kal','Alle Termine',n);}
@@ -26341,7 +26627,6 @@ function _m2AufNachHtml(t){
 }
 function _m2AufHtml(t){
   return _m2AufVbHtml(t)+_m2AufKopfHtml(t)+_m2AufMeldungHtml(t)+_m2AufVorherHtml(t)+_m2AufZutunHtml(t)+_m2AufVerlaufHtml(t)+_m2AufBauHtml(t)
-    +'<button type="button" class="m2-kn m2-breit m2-fertig" onclick="_m2AufFertigBlatt()">'+_m2Ic('ok')+'<span>Fertig hier? Kurz prüfen</span></button>'
     +_m2AufNachHtml(t);
 }
 function _m2AufLeisteZeichnen(){
@@ -26470,15 +26755,15 @@ function _m2AufUhr(){
   _m2BlattAuf('aufuhr','Uhr',h);
 }
 
-// ── Auftrag-Seite: Meldung, Punkte, Zeiten ──
+// ── Auftrag-Seite: Beschreibung, Punkte, Zeiten ──
 function _m2AufMeldungBlatt(){
   const t=_m2AufT();if(!t)return;
-  const name='meld_'+t.id;
-  const h=_m2BlattKopf('Meldung')+_m2OffZeile(t)
-    +'<textarea class="m2-feld" id="m2AufMeldFeld" oninput="_m2EntwurfMerken(\''+_jsa(name)+'\',this.value)" placeholder="Was wurde gemeldet?" aria-label="Text der Meldung"></textarea>'
-    +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufMeldungSichern()">'+_m2Ic('ok')+'<span>Meldung sichern</span></button></div>'
+  const name='meld_'+t.id,titel=_m2AufMeldName(t);
+  const h=_m2BlattKopf(titel)+_m2OffZeile(t)
+    +'<textarea class="m2-feld" id="m2AufMeldFeld" oninput="_m2EntwurfMerken(\''+_jsa(name)+'\',this.value)" placeholder="Was wurde gemeldet?" aria-label="Text der Beschreibung"></textarea>'
+    +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufMeldungSichern()">'+_m2Ic('ok')+'<span>Beschreibung sichern</span></button></div>'
     +'<p class="m2-hinw">Der Text bleibt stehen, bis er gesichert ist, auch wenn du dieses Blatt schließt.</p>';
-  _m2BlattAuf('meldung','Meldung',h);
+  _m2BlattAuf('meldung',titel,h);
   const f=_m2El('m2AufMeldFeld');
   if(f)f.value=_m2Entwurf(name)||_m2AufMeldung(t);
 }
@@ -26490,7 +26775,7 @@ function _m2AufMeldungSichern(){
   forceSave();
   _m2EntwurfMerken('meld_'+t.id,'');
   _m2BlattZu();
-  toast('Meldung gesichert','success',2200);
+  toast('Beschreibung gesichert','success',2200);
 }
 function _m2AufCkSichern(t,liste){
   t.checkliste=liste;
@@ -26742,32 +27027,6 @@ function _m2AufSchrift(schritt){
   setAppZoom(schritt?(_m2AufSchriftWert()+schritt):100);
   _m2ZoomLesen();
   _m2AufSchriftBlatt();
-}
-function _m2AufFertigZeile(gut,wort,klein,knopf){
-  return '<div class="m2-li"><span class="m2-kast">'+(gut?_m2Ic('ok'):'')+'</span><span><b>'+_m2E(wort)+'</b>'+(klein?'<small>'+_m2E(klein)+'</small>':'')+'</span>'+(knopf||'')+'</div>';
-}
-function _m2AufFertigBlatt(){
-  const t=_m2AufT();if(!t)return;
-  const u=_m2UhrStand(),heute=_m2TagIso(0);
-  let fo=0,no=0;
-  (t.fotos||[]).forEach(function(f){if(f&&_m2AufWann(f.ts).tag===heute)fo++;});
-  (t.notizVerlauf||[]).forEach(function(n){if(n&&!_mtbIsSys(n.text)&&_m2AufWann(n.ts).tag===heute)no++;});
-  const punkte=(t.checkliste||[]).filter(function(c){return !!c;}),offen=punkte.filter(function(c){return !c.done;}).length;
-  let vb=[];try{if(typeof _fsVbLaufende==='function')vb=_fsVbLaufende(t)||[];}catch(e){vb=[];}
-  let h=_m2BlattKopf('Fertig hier?');
-  if(u.laeuft&&u.id===t.id)h+=_m2AufFertigZeile(false,'Die Uhr läuft noch','seit '+_m2UhrZeit(t.id),'<button type="button" class="m2-kn" onclick="_m2UhrStopp()">'+_m2Ic('stop')+'<span>Stopp</span></button>');
-  else if(u.laeuft)h+=_m2AufFertigZeile(true,'Die Uhr läuft bei einem anderen Auftrag',u.titel,'');
-  else h+=_m2AufFertigZeile(true,'Die Uhr steht','','');
-  h+=_m2AufFertigZeile(fo>0,fo?('Heute '+fo+(fo===1?' Foto':' Fotos')):'Heute noch kein Foto','',fo?'':'<button type="button" class="m2-kn" onclick="_m2AufFoto()">'+_m2Ic('cam')+'<span>Foto</span></button>');
-  h+=_m2AufFertigZeile(no>0,no?('Heute '+no+(no===1?' Notiz':' Notizen')):'Heute noch keine Notiz','',no?'':'<button type="button" class="m2-kn" onclick="_m2AufNotiz()">'+_m2Ic('stift')+'<span>Notiz</span></button>');
-  if(punkte.length)h+=_m2AufFertigZeile(!offen,offen?(offen+(offen===1?' Punkt ist':' Punkte sind')+' noch offen'):'Alle Punkte sind erledigt','','');
-  vb.forEach(function(x){
-    if(!x)return;
-    const name=String(x.name||'Besichtigung');
-    h+=_m2AufFertigZeile(false,x.heute?(name+' läuft noch'):(name+': Ende fehlt'),x.heute?('seit '+String(x.beginn||'')+' Uhr'):('vom '+String(x.datum||'')),'<button type="button" class="m2-kn" onclick="_m2AufVbEnde('+(+x.bi)+')">'+(x.heute?'Beenden':'Eintragen')+'</button>');
-  });
-  h+='<p class="m2-hinw">Ein Haken heißt: in Ordnung. Ein leeres Kästchen heißt: noch einmal hinsehen.</p>';
-  _m2BlattAuf('fertig','Fertig hier?',h);
 }
 function _m2AufAendernBlatt(){
   const t=_m2AufT();if(!t)return;
@@ -27259,7 +27518,7 @@ function _m2AufWahlHtml(werte){
   return werte.map(function(s){return '<option value="'+_m2E(s)+'">'+_m2E(s)+'</option>';}).join('');
 }
 
-// ── Auftrag-Seite: Kontakte ──
+// ── Auftrag-Seite: Ansprechpartner ──
 const M2_AUF_ROLLEN=[['mieter','Mieter'],['eigentuemer','Eigentümer'],['hausverwaltung','Hausverwaltung'],['sonstiges','Sonstiges']];
 const M2_AUF_KONTAKT_FELDER=[['rolle','m2AufKtRolle'],['name','m2AufKtName'],['ansprechpartner','m2AufKtPerson'],['lage','m2AufKtLage'],['tel','m2AufKtTel'],['email','m2AufKtMail']];
 function _m2AufRolleWort(r){
@@ -27277,26 +27536,26 @@ function _m2AufGewaehlt(t,k){
   return 'gewählt: '+l.slice(0,3).map(function(w){return _wahlZeit(w.ts,false)+(w.von==='PC'?' am PC':'');}).join(', ')+(l.length>3?(', und '+(l.length-3)+' weitere'):'');
 }
 function _m2AufKontakteHtml(t){
-  let h=_m2BlattKopf('Kontakte'),n=0;
+  let h=_m2BlattKopf('Ansprechpartner'),n=0;
   _m2AufFeld(t.kontakte).forEach(function(k,i){
     if(!k)return;
     n++;
     const firma=String(k.name||'').trim(),person=String(k.ansprechpartner||'').trim();
-    const name=firma||person||'Kontakt ohne Namen';
+    const name=firma||person||'Ohne Namen';
     const klein=[_m2AufRolleWort(k.rolle),firma?person:'',String(k.lage||'').trim(),String(k.tel||'').trim(),String(k.tel2||'').trim(),String(k.email||'').trim()].filter(Boolean).join(', ');
     const gew=_m2AufGewaehlt(t,k);
     let nr='';try{nr=_wahlNorm(k.tel);}catch(e){nr='';}
     h+='<div class="m2-zr"><button type="button" class="m2-li" onclick="_m2AufKontaktBlatt('+i+')"><span><b>'+_m2E(name)+'</b><small>'+_m2E(klein)+'</small>'+(gew?'<small>'+_m2E(gew)+'</small>':'')+'</span></button>'
       +(nr?'<a class="m2-kn m2-mw" href="'+escAttr(_anrufTelHref(k.tel))+'" data-wahl-kontakt="'+i+'" aria-label="'+escAttr('Anrufen: '+name)+'">'+_m2Ic('tel')+'<span>Anrufen</span></a>':'')+'</div>';
   });
-  if(!n)h+='<p class="m2-leer">Noch kein Kontakt eingetragen.</p>';
-  h+='<button type="button" class="m2-kn m2-breit m2-dazu" onclick="_m2AufKontaktBlatt(-1)">'+_m2Ic('plus')+'<span>Kontakt dazu</span></button>';
+  if(!n)h+='<p class="m2-leer">Noch kein Ansprechpartner eingetragen.</p>';
+  h+='<button type="button" class="m2-kn m2-breit m2-dazu" onclick="_m2AufKontaktBlatt(-1)">'+_m2Ic('plus')+'<span>Ansprechpartner dazu</span></button>';
   if(n)h+='<p class="m2-hinw">Die Zeile antippen zum Ändern.</p>';
   return h;
 }
 function _m2AufKontakteBlatt(){
   const t=_m2AufT();if(!t)return;
-  _m2AufBauAuf('kontakte','Kontakte',_m2AufKontakteHtml(t));
+  _m2AufBauAuf('kontakte','Ansprechpartner',_m2AufKontakteHtml(t));
 }
 function _m2AufKontaktName(t,i){
   return 'kontakt_'+t.id+(i>=0?('_'+i):'');
@@ -27327,7 +27586,7 @@ function _m2AufKontaktBlatt(i){
   if(!w.rolle)w.rolle='mieter';
   const rollen=M2_AUF_ROLLEN.slice();
   if(!rollen.some(function(r){return r[0]===w.rolle;}))rollen.push([w.rolle,w.rolle]);
-  const titel=neu?'Kontakt dazu':'Kontakt ändern';
+  const titel=neu?'Ansprechpartner dazu':'Ansprechpartner ändern';
   let h=_m2BlattKopf(titel)+_m2OffZeile(t)
     +'<label class="m2-fl">Rolle<select class="m2-wg" id="m2AufKtRolle" onchange="_m2AufKontaktTipp()">'+rollen.map(function(r){return '<option value="'+_m2E(r[0])+'">'+_m2E(r[1])+'</option>';}).join('')+'</select></label>'
     +'<label class="m2-fl">Name<input type="text" class="m2-such" id="m2AufKtName" oninput="_m2AufKontaktTipp()" autocomplete="off"></label>'
@@ -27335,8 +27594,8 @@ function _m2AufKontaktBlatt(i){
     +'<label class="m2-fl" id="m2AufKtLageZeile">Lage im Haus<input type="text" class="m2-such" id="m2AufKtLage" oninput="_m2AufKontaktTipp()" placeholder="zum Beispiel DG links" autocomplete="off"></label>'
     +'<label class="m2-fl">Telefon<input type="tel" class="m2-such" id="m2AufKtTel" oninput="_m2AufKontaktTipp()" autocomplete="off"></label>'
     +'<label class="m2-fl">E-Mail<input type="email" class="m2-such" id="m2AufKtMail" oninput="_m2AufKontaktTipp()" autocomplete="off"></label>'
-    +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufKontaktSichern()">'+_m2Ic('ok')+'<span>'+(neu?'Kontakt sichern':'Änderung sichern')+'</span></button></div>';
-  if(!neu)h+='<div id="m2AufKtWeg"><div class="m2-reihe"><button type="button" class="m2-kn m2-breit" onclick="_m2AufKontaktWeg()">'+_m2Ic('x')+'<span>Kontakt entfernen</span></button></div></div>';
+    +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufKontaktSichern()">'+_m2Ic('ok')+'<span>'+(neu?'Ansprechpartner sichern':'Änderung sichern')+'</span></button></div>';
+  if(!neu)h+='<div id="m2AufKtWeg"><div class="m2-reihe"><button type="button" class="m2-kn m2-breit" onclick="_m2AufKontaktWeg()">'+_m2Ic('x')+'<span>Ansprechpartner entfernen</span></button></div></div>';
   h+='<p class="m2-hinw">Das Eingetippte bleibt stehen, bis es gesichert ist, auch wenn du dieses Blatt schließt.</p>';
   _m2BlattAuf('kontakt',titel,h);
   _m2AufFelderSetzen(M2_AUF_KONTAKT_FELDER,w);
@@ -27362,7 +27621,7 @@ function _m2AufKontaktSichern(){
   }
   forceSave();
   _m2EntwurfMerken(_m2AufKontaktName(t,i),'');
-  toast(i>=0?'Kontakt geändert':'Kontakt gesichert','success',2200);
+  toast(i>=0?'Ansprechpartner geändert':'Ansprechpartner gesichert','success',2200);
   _m2AufKontakteBlatt();
 }
 // Entfernt wird erst nach der Rückfrage im Blatt – und nur, wenn an der Stelle noch derselbe Kontakt steht.
@@ -27381,7 +27640,7 @@ function _m2AufKontaktWeg(){
   l.splice(i,1);
   forceSave();
   _m2EntwurfMerken(_m2AufKontaktName(t,i),'');
-  toast('Kontakt entfernt','success',2200);
+  toast('Ansprechpartner entfernt','success',2200);
   _m2AufKontakteBlatt();
 }
 
@@ -27537,8 +27796,8 @@ function _m2AufTerminWeg(){
   _m2AufTermineBlatt();
 }
 
-// ── Auftrag-Seite: Vorher wissen ──
-// Dachzugang und Hinweise. Am Haus selbst lassen sie sich ändern, im Auftrag eines Hauses
+// ── Auftrag-Seite: Dachzugang & Hinweise ──
+// Am Haus selbst lassen sie sich ändern, im Auftrag eines Hauses
 // stehen sie nur zum Lesen da – wie auf der bisherigen Seite.
 const M2_AUF_VORHER_FELDER=[['haus','m2AufVwHaus'],['text','m2AufVwText']];
 function _m2AufVorherSig(x){
@@ -27555,7 +27814,7 @@ function _m2AufVorherSichern(t,liste){
 }
 function _m2AufVorherBlattHtml(t){
   let dz=null;try{dz=_mDzModus(t);}catch(e){dz=null;}
-  let h=_m2BlattKopf('Vorher wissen');
+  let h=_m2BlattKopf('Dachzugang & Hinweise');
   if(!dz||!dz.modus)return h+'<p class="m2-leer">Für diese Karte gibt es keine Hinweise zum Dachzugang.</p>';
   if(dz.modus==='ansicht'){
     _m2AufFeld(dz.liste).forEach(function(x){
@@ -27573,7 +27832,7 @@ function _m2AufVorherBlattHtml(t){
   const l=_m2AufFeld(t.dachzugang);
   let n=0,fertig=0;
   l.forEach(function(x){if(x){n++;if(x.done)fertig++;}});
-  h+='<h3 class="m2-ue">Dachzugang und Hinweise'+(n?'<span>'+fertig+' von '+n+' erfasst</span>':'')+'</h3>';
+  if(n)h+='<p class="m2-hinw">'+fertig+' von '+n+' erfasst</p>';
   l.forEach(function(x,i){
     if(!x)return;
     const haus=String(x.haus||'').trim(),text=String(x.text||'').trim();
@@ -27587,7 +27846,7 @@ function _m2AufVorherBlattHtml(t){
 }
 function _m2AufVorherBlatt(){
   const t=_m2AufT();if(!t)return;
-  _m2AufBauAuf('vorher','Vorher wissen',_m2AufVorherBlattHtml(t));
+  _m2AufBauAuf('vorher','Dachzugang & Hinweise',_m2AufVorherBlattHtml(t));
 }
 function _m2AufVorherHaken(i){
   const t=_m2AufT();if(!t)return;
@@ -29042,7 +29301,7 @@ function _m2AnrBlatt(id,nr,wahlTs){
   if(!t&&!zuNr.length&&nr)h+='<p class="m2-hinw">Zu dieser Nummer gibt es keinen Auftrag. Deshalb lässt sich hier kein Ergebnis festhalten.</p>';
   if(t){
     const andere=nummern.liste.filter(function(e){return e&&e.nr&&_tischNorm(e.nr)!==k;});
-    if(andere.length)h+='<h3 class="m2-ue">Weitere Kontakte</h3>';
+    if(andere.length)h+='<h3 class="m2-ue">Weitere Ansprechpartner</h3>';
     andere.forEach(function(e){
       const wort=[e.name||'Ohne Namen',e.rolle].filter(function(x){return !!x;}).join(', ');
       h+='<button type="button" class="m2-li" onclick="_m2AnrBlatt(\''+_jsa(id)+'\',\''+_jsa(e.nr)+'\')"><span><b>'+_m2E(wort)+'</b><small>'+_m2E(e.nr)+'</small></span>'+_m2Ic('vor')+'</button>';
@@ -29810,7 +30069,7 @@ function _m2MeEinstHtml(){
     +_m2MeZeile('_m2MeBoardBlatt(\'auftrag\')','plus','Neue Aufträge',abWort,0)
     +_m2MeZeile('_m2MeOrdnerBlatt()','ordner','Fotos, wenn im Auftrag kein Ordner steht',fo?'Ein Ordner in Google Drive ist hinterlegt':'Noch kein Ordner hinterlegt',0)
     +'<h2 class="m2-ue">Im Auftrag</h2>'
-    +_m2MeSchalter('_m2MeSysTipp()',sys,'Automatische Einträge vom PC',sys?'Stehen unter „Festgehalten“ offen da':'Unter „Festgehalten“ zugeklappt')
+    +_m2MeSchalter('_m2MeSysTipp()',sys,'Automatische Einträge vom PC',sys?'Stehen im Bautagebuch offen da':'Im Bautagebuch zugeklappt')
     +'<h2 class="m2-ue">Nach dem Foto</h2>'
     +_m2MeSchalter('_m2MeFotoTipp()',ohne,'Ohne Nachfrage behalten',ohne?'Das Foto hängt sofort am Auftrag':'Nach jedem Foto kommt die Frage: verwerfen oder behalten')
     +'<h2 class="m2-ue">Speicher auf diesem Gerät</h2>'
