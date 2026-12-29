@@ -1,7 +1,7 @@
 ﻿// Service Worker - PAM Mobil 2
 // Google-APIs werden NIEMALS gecacht.
 
-const CACHE_NAME = 'pam-mobil2-v612';
+const CACHE_NAME = 'pam-mobil2-v613';
 // Unter derselben Adresse laufen weitere Apps mit eigenem Service Worker. Alles, was
 // diese App im Zwischenspeicher ablegt, beginnt mit diesem Vorsatz - und nur solche
 // Eintraege fasst sie an (muss zu MOB_PAKET_VOR in index.html passen).

@@ -4693,6 +4693,9 @@ body.m2-auf-neu #m2AufLeiste{display:flex}
 .m2-chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 8px}
 .m2 .m2-chips button{flex:none;min-height:44px;padding:0 15px;border:2px solid var(--m2-l);border-radius:22px;font-weight:600}
 .m2 .m2-chips button[aria-pressed=true]{background:var(--m2-d);color:var(--m2-dt);border-color:var(--m2-d)}
+.m2-fw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:20px 0 6px}
+.m2-fw h2.m2-ue{flex:1 1 auto;margin:0}
+.m2 .m2-fw .m2-bw{flex:none;margin:0;min-height:46px}
 .m2-fk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
 .m2-reihe.m2-fkr{margin-top:2px}
 .m2-tag{font-weight:800;font-size:calc(16px*var(--m2-z));margin:16px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--m2-l)}
@@ -5501,7 +5504,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v612';
+const MOB_VERSION='v613';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -18996,6 +18999,23 @@ function _renderMailSektion(t,oc){
     +(ordner?'<a href="'+escAttr(ordner)+'" target="_blank" class="add-btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">📂 Mail-Ordner in Drive</a>':'')
   +'</div></div>';
 }
+// ── Dateien öffnen, ohne dass das iPhone sperrt ──
+// Safari lässt ein neues Fenster nur im Augenblick des Tippens aufgehen. Wer erst danach im
+// Gerätespeicher nachsieht, bekommt kein Fenster und auch keine Meldung. Deshalb wird vorher
+// nachgesehen, welche Dateien auf dem Gerät liegen: Kennung → Datei, oder null für „nichts da“.
+let _mobKopien={};
+function _mobKopienVorab(dateien){
+  const ids=[];
+  (Array.isArray(dateien)?dateien:[]).forEach(d=>{const id=d&&(d.driveId||d.fileId);if(id&&ids.indexOf(id)<0)ids.push(id);});
+  return Promise.all(ids.map(id=>_mobOfflineGet(id).then(e=>{_mobKopien[id]=(e&&e.blob)||null;},()=>{_mobKopien[id]=null;})));
+}
+function _mobOhneEmpfang(){return typeof navigator!=='undefined'&&navigator.onLine===false;}
+function _mobDateiAdresse(a){
+  if(!a)return '';
+  const fid=a.driveId||a.fileId||'';
+  return _mobWebLinkSicher(a.url)||(fid?'https://drive.google.com/file/d/'+encodeURIComponent(fid)+'/view':'');
+}
+const _MOB_DATEI_FEHLT='Kein Empfang, und diese Datei liegt nicht auf dem Gerät. Mit Empfang „Offline mitnehmen“ antippen.';
 // Mail-PDF bzw. .eml öffnen – gleicher Weg wie bei den Dokumenten: erst die offline
 // mitgenommene Kopie, dann Drive, und ohne Empfang eine klare Ansage.
 async function _mailDateiOeffnen(i,art){
@@ -19006,18 +19026,16 @@ async function _mailDateiOeffnen(i,art){
   if(!datei){toast('Zu dieser Mail ist keine Datei gespeichert','error');return;}
   const fileId=datei.driveId||datei.fileId||'';
   const name=datei.name||(art==='pdf'?'Mail.pdf':'Mail.eml');
-  const url=datei.url||'';
-  if(!fileId&&url){window.open(url,'_blank');return;}
-  if(!fileId){toast('Datei nicht verfügbar','error');return;}
+  const ziel=_mobDateiAdresse(datei);
+  if(!ziel){toast('Datei nicht verfügbar','error');return;}
+  if(fileId&&_mobKopien[fileId]){_dateiBlobOeffnen(_mobKopien[fileId],name);return;}
+  // Mit Empfang sofort öffnen, vor jedem Warten
+  if(!_mobOhneEmpfang()){window.open(ziel,'_blank');return;}
   try{
-    const off=await _mobOfflineGet(fileId);
-    if(off&&off.blob){_dateiBlobOeffnen(off.blob,name||'mail');return;}
+    const off=fileId?await _mobOfflineGet(fileId):null;
+    if(off&&off.blob){_dateiBlobOeffnen(off.blob,name);return;}
   }catch(e){console.warn('[Mail] Offline-Kopie',e);}
-  if((typeof navigator!=='undefined'&&navigator.onLine===false)||!tokenValid()){
-    toast('Diese Mail ist nicht offline gespeichert – bitte mit Empfang „📴 Offline mitnehmen"','error');
-    return;
-  }
-  window.open(url||('https://drive.google.com/file/d/'+fileId+'/view'),'_blank');
+  toast(_MOB_DATEI_FEHLT,'error',5000);
 }
 // ── Anhang öffnen/anzeigen ────────────────────────────────────────────────────
 async function _openAttachGalleryMob(i){
@@ -19027,6 +19045,15 @@ async function _openAttachGalleryMob(i){
   const name=a.name||'Datei';
   const isImg=_attachIstBildMob(a); // v156: erkennt Bilder auch ohne a.type (E-Mail-Anhänge)
   const isPdf=(_attachTypMob(a)==='application/pdf')||(name.toLowerCase().endsWith('.pdf'));
+  // Alles außer Bildern öffnet das Gerät selbst. Das muss vor dem ersten Warten geschehen.
+  if(!isImg){
+    let da=(fid&&_mobKopien[fid])||null;
+    if(!da&&a.data){try{da=_dataUrlToBlob(a.data);}catch(e){console.warn('[MobOffline] data→blob',e);}}
+    if(da){_dateiBlobOeffnen(da,name);return;}
+    const ziel=_mobDateiAdresse(a);
+    if(!ziel){toast('Datei nicht verfügbar','error');return;}
+    if(!_mobOhneEmpfang()){window.open(ziel,'_blank');return;}
+  }
   // Offline-Ablage zuerst: „mitgenommene" Datei ohne Netz/Token öffnen
   const _off=fid?await _mobOfflineGet(fid):null;
 
@@ -19054,21 +19081,10 @@ async function _openAttachGalleryMob(i){
     }
     return;
   }
-  // PDF/Datei: lokale Kopie bevorzugen (Offline-Blob ODER Base64). Öffnen per Download-Link –
-  // auf iOS zeigt das die PDF-Vorschau zuverlässig; window.open(blob) blieb dort weiß.
-  let _docBlob=null;
-  if(_off&&_off.blob)_docBlob=_off.blob;
-  else if(a.data){try{_docBlob=_dataUrlToBlob(a.data);}catch(e){console.warn('[MobOffline] data→blob',e);}}
-  if(_docBlob){_dateiBlobOeffnen(_docBlob,name);return;}
-  // Keine lokale Kopie: offline klare Meldung statt Google-Login/weißer Seite
-  if((typeof navigator!=='undefined'&&navigator.onLine===false)||!tokenValid()){
-    toast('Dokument ist nicht offline gespeichert – bitte mit Empfang „📴 Offline mitnehmen"','error');
-    return;
-  }
-  // Online: PDF/Drive-Datei in neuem Tab öffnen
-  const driveUrl=a.url||(fid?'https://drive.google.com/file/d/'+fid+'/view':'');
-  if(driveUrl){window.open(driveUrl,'_blank');return;}
-  toast('Datei nicht verfügbar','error');
+  // Kein Bild und kein Empfang: nur eine Kopie auf dem Gerät hilft. Geöffnet wird sie als
+  // Datei – auf iOS zeigt das die PDF-Vorschau zuverlässig; window.open(blob) blieb dort weiß.
+  if(_off&&_off.blob){_dateiBlobOeffnen(_off.blob,name);return;}
+  toast(_MOB_DATEI_FEHLT,'error',5000);
 }
 // v165: aus _openAttachGalleryMob herausgelöst, weil die Mail-PDFs denselben Weg
 // brauchen. iOS: window.open(blob) bleibt weiß → Download-/Vorschau-Link.
@@ -19120,26 +19136,22 @@ async function downloadAttachMob(i){
     document.body.appendChild(link);link.click();
     setTimeout(()=>{try{link.remove();}catch(_e){}},1500);
   };
+  const ausKopie=blob=>{
+    const url=URL.createObjectURL(blob);
+    speichern(url);
+    setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(_e){}},120000);
+  };
   if(a.data){speichern(a.data);return;}
-  if(fid){
-    try{
-      const off=await _mobOfflineGet(fid);
-      if(off&&off.blob){
-        const url=URL.createObjectURL(off.blob);
-        speichern(url);
-        setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(_e){}},120000);
-        return;
-      }
-    }catch(e){console.warn('[MobOffline] Herunterladen',e);}
-  }
-  // Keine lokale Kopie: ohne Empfang klar sagen, statt eine weiße Seite zu öffnen
-  if((typeof navigator!=='undefined'&&navigator.onLine===false)||!tokenValid()){
-    toast('Datei ist nicht offline gespeichert – bitte mit Empfang „📴 Offline mitnehmen"','error');
-    return;
-  }
-  if(fid){window.open('https://drive.google.com/file/d/'+fid+'/view','_blank');return;}
-  if(a.url){window.open(a.url,'_blank');return;}
-  toast('Keine Datei verfügbar','error');
+  if(fid&&_mobKopien[fid]){ausKopie(_mobKopien[fid]);return;}
+  const ziel=_mobDateiAdresse(a);
+  if(!ziel){toast('Keine Datei verfügbar','error');return;}
+  // Mit Empfang sofort öffnen, vor jedem Warten
+  if(!_mobOhneEmpfang()){window.open(ziel,'_blank');return;}
+  try{
+    const off=fid?await _mobOfflineGet(fid):null;
+    if(off&&off.blob){ausKopie(off.blob);return;}
+  }catch(e){console.warn('[MobOffline] Herunterladen',e);}
+  toast(_MOB_DATEI_FEHLT,'error',5000);
 }
 // ── E-Mail Originale ─────────────────────────────────────────────────────────
 // v163: Hier stand ein Verweis auf `_mobOpenEmailPreview`, `_mobDownloadEml` und
@@ -25666,7 +25678,7 @@ function _m2AnzeigeHell(hell){
 // Alles zu einem Auftrag auf einer Seite. Die bisherige Auftrag-Seite bleibt darunter
 // bestehen und wird weiter vom alten Programm gezeichnet. Was es hier noch nicht neu gibt,
 // öffnet sich dort; der Knopf oben links führt von dort hierher zurück.
-const M2_AUF_FILTER=[['alles','Alles'],['fotos','Fotos'],['notizen','Notizen'],['zeiten','Zeiten'],['formulare','Formulare']];
+const M2_AUF_FILTER=[['alles','Alles','liste'],['fotos','Fotos','cam'],['notizen','Notizen','stift'],['zeiten','Zeiten','uhr'],['formulare','Formulare','form']];
 // Dieselben neun Formulare in derselben Reihenfolge wie das bisherige Menü „Neues Protokoll“.
 const M2_AUF_FORM=[
   ['_openWartungsprotokollMobil','Dachprotokoll',''],
@@ -25758,6 +25770,7 @@ function _m2AufAlt(bereich,bau){
     else{switchDetailTab('info');_mBereichOeffnen(bereich||'');}
   }catch(e){console.warn('[M2] Bisherige Seite:',e);}
   _m2AltFelderZurueck(merk);
+  _m2AufKopienVorab(_m2AufFeld(t.attachments).concat(_m2AufFeld(t.emailPdfs),_m2AufFeld(t.emailOriginals)));
 }
 // Der Knopf oben links auf der bisherigen Seite. Die bisherige Seite wird dabei nicht neu
 // gezeichnet, damit dort Getipptes stehen bleibt.
@@ -25953,13 +25966,17 @@ function _m2AufFilterKopf(t,filter){
   }
   return '';
 }
+// Bei Fotos zählen die Bilder, nicht die Zeilen im Verlauf. „Alles“ bleibt ohne Zahl.
+function _m2AufFilterZahl(t,f){
+  if(f==='alles')return '';
+  if(f==='fotos')return _m2AufFeld(t.fotos).filter(Boolean).length;
+  return _m2AufEintraege(t,f).length;
+}
 function _m2AufVerlaufHtml(t){
   const f=_m2.aufFilter||'alles';
-  let h='<h2 class="m2-ue">Festgehalten</h2><div class="m2-chips" role="group" aria-label="Was im Verlauf steht">';
-  M2_AUF_FILTER.forEach(function(x){
-    h+='<button type="button" aria-pressed="'+(x[0]===f?'true':'false')+'" onclick="_m2AufFilter(\''+_jsa(x[0])+'\')">'+x[1]+'</button>';
-  });
-  h+='</div>'+_m2AufFilterKopf(t,f);
+  const wahl=M2_AUF_FILTER.find(function(x){return x[0]===f;})||M2_AUF_FILTER[0],zahl=_m2AufFilterZahl(t,wahl[0]);
+  let h='<div class="m2-fw"><h2 class="m2-ue">Festgehalten</h2><button type="button" class="m2-kn m2-bw" onclick="_m2AufFilterBlatt()" aria-haspopup="dialog"><span>'+wahl[1]+'</span>'
+    +(zahl===''?'':'<span class="m2-n">'+zahl+'</span>')+_m2Ic('vor')+'</button></div>'+_m2AufFilterKopf(t,f);
   const e=_m2AufEintraege(t,f),tage=[];
   e.forEach(function(x){if(tage.indexOf(x.tag)<0)tage.push(x.tag);});
   tage.sort(function(a,b){return a===b?0:(a===''?1:(b===''?-1:(a<b?1:-1)));});
@@ -26041,6 +26058,17 @@ function _m2AufVbEnde(bi){
 function _m2AufFilter(f){
   _m2.aufFilter=M2_AUF_FILTER.some(function(x){return x[0]===f;})?f:'alles';
   _m2AufZeichnen();
+}
+function _m2AufFilterBlatt(){
+  const t=_m2AufT();if(!t)return;
+  const f=_m2.aufFilter||'alles';
+  let h=_m2BlattKopf('Was zeigen?');
+  M2_AUF_FILTER.forEach(function(x){h+=_m2AlBlattZeile('_m2AufFilterWahl(\''+_jsa(x[0])+'\')',x[2],x[1],_m2AufFilterZahl(t,x[0]),x[0]===f,'');});
+  _m2AufBauAuf('auffilter','Was zeigen?',h);
+}
+function _m2AufFilterWahl(f){
+  _m2BlattZu();
+  _m2AufFilter(f);
 }
 function _m2AufAeltere(){
   _m2.aufAlle=true;
@@ -26502,7 +26530,7 @@ function _m2AufBauTippt(){
 // Blatts getippt wird, wartet es – sonst ginge mitten im Tippen die Tastatur zu.
 function _m2AufBauNach(){
   const n=_m2.blatt;
-  if(['material','personal','maschinen','wetter','kontakte','termine','vorher','dokumente','mails','hausauf','leistungen'].indexOf(n)<0)return;
+  if(['material','personal','maschinen','wetter','kontakte','termine','vorher','dokumente','mails','hausauf','leistungen','auffilter'].indexOf(n)<0)return;
   if(!_m2AufT())return;
   if(_m2AufBauTippt()){_m2.aufBauWartet=true;return;}
   if(n==='material')_m2AufMaterialBlatt();
@@ -26513,6 +26541,7 @@ function _m2AufBauNach(){
   else if(n==='termine')_m2AufTermineBlatt();
   else if(n==='dokumente')_m2AufDokBlatt();
   else if(n==='mails')_m2AufMailsBlatt();
+  else if(n==='auffilter')_m2AufFilterBlatt();
   else if(n==='hausauf')_m2AufHausAufBlatt();
   else if(n==='leistungen')_m2AufLeistBlatt();
   else _m2AufVorherBlatt();
@@ -27462,6 +27491,23 @@ function _m2AufFormWeg(){
 
 // ── Auftrag-Seite: Dokumente und Links ──
 // Nur ansehen und herunterladen, wie bisher: neue Dokumente kommen vom PC.
+// Dateien sind echte Links, die öffnet das iPhone immer. Nur was auf dem Gerät liegt oder ohne
+// Empfang angetippt wird, übernimmt das Programm.
+function _m2AufDateiLink(klasse,art,i,ziel,sprich){
+  return '<a class="'+klasse+'" href="'+escAttr(ziel)+'" target="_blank" rel="noopener" onclick="return _m2AufDateiTipp(\''+_jsa(art)+'\','+i+')"'+(sprich?' aria-label="'+escAttr(sprich)+'"':'')+'>';
+}
+function _m2AufDateiTipp(art,i){
+  const t=_m2AufT();if(!t)return false;
+  const mail=(art==='pdf'||art==='eml');
+  let a=null;
+  try{a=mail?_mailDateiZu(_m2AufFeld(art==='pdf'?t.emailPdfs:t.emailOriginals),_mailListe(t)[i]):_m2AufFeld(t.attachments)[i];}catch(e){console.warn('[M2] Datei:',e);}
+  const fid=a?(a.driveId||a.fileId||''):'';
+  if(a&&!(fid&&_mobKopien[fid])&&!_mobOhneEmpfang())return true;
+  if(mail)_m2AufMailDatei(i,art);
+  else if(art==='laden')_m2AufDokLaden(i);
+  else _m2AufDokAuf(i);
+  return false;
+}
 function _m2AufDokZeile(a,i){
   const teile=[];
   try{
@@ -27469,14 +27515,20 @@ function _m2AufDokZeile(a,i){
     const gr=formatBytesMob(a.size);if(gr)teile.push(String(gr));
   }catch(e){console.warn('[M2] Dokument:',e);}
   if(a.uploadedAt)teile.push(String(a.uploadedAt));
-  const name=String(a.name||'Datei');
-  return '<div class="m2-zr"><button type="button" class="m2-li" onclick="_m2AufDokAuf('+i+')"><span><b>'+_m2E(name)+'</b><small>'+_m2E(teile.join(', '))+'</small><small data-m2-off="'+i+'"></small></span></button>'
-    +'<button type="button" class="m2-kn m2-mw" onclick="_m2AufDokLaden('+i+')" aria-label="'+escAttr('Herunterladen: '+name)+'">Laden</button></div>';
+  const name=String(a.name||'Datei'),sprich='Herunterladen: '+name;
+  let ziel='',bild=false;
+  try{ziel=a.data?'':_mobDateiAdresse(a);bild=_attachIstBildMob(a);}catch(e){console.warn('[M2] Dokument:',e);}
+  // Bilder zeigt das Programm selbst, dafür braucht es kein neues Fenster.
+  const link=!!ziel&&!bild;
+  return '<div class="m2-zr">'+(link?_m2AufDateiLink('m2-li','dok',i,ziel,''):'<button type="button" class="m2-li" onclick="_m2AufDokAuf('+i+')">')
+    +'<span><b>'+_m2E(name)+'</b><small>'+_m2E(teile.join(', '))+'</small><small data-m2-off="'+i+'"></small></span>'+(link?'</a>':'</button>')
+    +(ziel?_m2AufDateiLink('m2-kn m2-mw','laden',i,ziel,sprich)+'Laden</a>':'<button type="button" class="m2-kn m2-mw" onclick="_m2AufDokLaden('+i+')" aria-label="'+escAttr(sprich)+'">Laden</button>')+'</div>';
 }
 function _m2AufDokLinkZeile(a,i){
-  let name='Link',wo='';
-  try{name=String(_mobWebLinkName(a)||'Link');wo=String(_mobWebLinkDomain(a.webLink)||'');}catch(e){console.warn('[M2] Link:',e);}
-  return '<button type="button" class="m2-li" onclick="_m2AufDokAuf('+i+')"><span><b>'+_m2E(name)+'</b><small>'+_m2E(wo?(wo+', öffnet im Browser'):'Adresse noch nicht bekannt')+'</small></span>'+_m2Ic('vor')+'</button>';
+  let name='Link',wo='',ziel='';
+  try{name=String(_mobWebLinkName(a)||'Link');wo=String(_mobWebLinkDomain(a.webLink)||'');ziel=_mobWebLinkSicher(a.webLink);}catch(e){console.warn('[M2] Link:',e);}
+  return (ziel?'<a class="m2-li" href="'+escAttr(ziel)+'" target="_blank" rel="noopener">':'<button type="button" class="m2-li" onclick="_m2AufDokAuf('+i+')">')
+    +'<span><b>'+_m2E(name)+'</b><small>'+_m2E(wo?(wo+', öffnet im Browser'):'Adresse noch nicht bekannt')+'</small></span>'+_m2Ic('vor')+(ziel?'</a>':'</button>');
 }
 function _m2AufDokGruppe(t,name,schluessel,eintraege,links,mitKopf){
   const key=t.id+'|'+schluessel,zu=mitKopf&&!!(_m2.aufDokZu&&_m2.aufDokZu[key]);
@@ -27507,25 +27559,29 @@ function _m2AufDokHtml(t){
   let ordner='';
   try{ordner=_mobWebLinkSicher(t.gdriveOrdner)||'';}catch(e){ordner='';}
   if(ordner)h+='<a class="m2-kn m2-breit m2-dazu" href="'+escAttr(ordner)+'" target="_blank" rel="noopener">'+_m2Ic('ordner')+'<span>Ordner in Google Drive öffnen</span></a>';
-  return h+'<p class="m2-hinw">'+(gruppen.length?'Antippen öffnet das Dokument. „Laden“ legt es zu den Downloads auf dem Gerät. ':'')+'Neue Dokumente kommen vom PC: dort aus dem Dokumente-Ordner nachtragen.</p>';
+  return h+'<p class="m2-hinw">'+(gruppen.length?'Antippen öffnet das Dokument: vom Gerät, wenn es dort liegt, sonst in Google Drive. ':'')+'Neue Dokumente kommen vom PC: dort aus dem Dokumente-Ordner nachtragen.</p>';
 }
 // Was auch ohne Empfang aufgeht, bekommt einen Vermerk. Der kommt nach dem Zeichnen dazu,
 // weil das Gerät erst im eigenen Speicher nachsehen muss.
-function _m2AufDokOffline(t){
+function _m2AufDokMarken(t){
   const b=_m2El('m2Blatt');
-  if(!b||!b.querySelectorAll)return;
+  // Inzwischen ein anderes Blatt oder ein anderer Auftrag: dessen Zeilen gehen diese Liste nichts an.
+  if(!b||!b.querySelectorAll||_m2.blatt!=='dokumente'||_m2AufT()!==t)return;
   const liste=_m2AufFeld(t.attachments);
   b.querySelectorAll('[data-m2-off]').forEach(function(el){
     const a=liste[parseInt(el.getAttribute('data-m2-off'),10)];
-    if(!a)return;
-    if(a.data){el.textContent='auf dem Gerät gespeichert';return;}
-    const fid=a.driveId||a.fileId||'';
-    if(!fid)return;
-    try{
-      const p=_mobOfflineHas(fid);
-      if(p&&p.then)p.then(function(ja){if(ja)el.textContent='auf dem Gerät gespeichert';}).catch(function(){});
-    }catch(e){console.warn('[M2] Offline-Vermerk:',e);}
+    if(a&&(a.data||_mobKopien[a.driveId||a.fileId||'']))el.textContent='auf dem Gerät gespeichert';
   });
+}
+function _m2AufDokOffline(t){
+  _m2AufDokMarken(t);
+  _m2AufKopienVorab(_m2AufFeld(t.attachments),function(){_m2AufDokMarken(t);});
+}
+function _m2AufKopienVorab(dateien,danach){
+  try{
+    const p=_mobKopienVorab(dateien);
+    if(p&&p.then)p.then(danach||function(){}).catch(function(e){console.warn('[M2] Kopien auf dem Gerät:',e);});
+  }catch(e){console.warn('[M2] Kopien auf dem Gerät:',e);}
 }
 function _m2AufDokBlatt(){
   const t=_m2AufT();if(!t)return;
@@ -27555,6 +27611,11 @@ function _m2AufMailKey(m,i){
   try{k=String(_mailMsgId(m.messageId)||'');}catch(e){k='';}
   return k||('nr'+i);
 }
+function _m2AufMailKnopf(i,art,datei,wort){
+  let ziel='';
+  try{ziel=_mobDateiAdresse(datei);}catch(e){console.warn('[M2] Mail-Datei:',e);}
+  return ziel?(_m2AufDateiLink('m2-kn',art,i,ziel,'')+wort+'</a>'):('<button type="button" class="m2-kn" onclick="_m2AufMailDatei('+i+',\''+_jsa(art)+'\')">'+wort+'</button>');
+}
 function _m2AufMailsHtml(t){
   let mails=[];
   try{mails=_mailListe(t)||[];}catch(e){console.warn('[M2] E-Mails:',e);mails=[];}
@@ -27572,7 +27633,7 @@ function _m2AufMailsHtml(t){
     let pdf=null,eml=null;
     try{pdf=_mailDateiZu(pdfs,m);eml=_mailDateiZu(originale,m);}catch(e){pdf=null;eml=null;}
     h+=m.text?('<div class="m2-vw">'+_m2E(String(m.text)).replace(/\r?\n/g,'<br>')+'</div>'):'<p class="m2-hinw">Kein Textauszug vorhanden. Der ganze Text steht im PDF.</p>';
-    if(pdf||eml)h+='<div class="m2-reihe">'+(pdf?'<button type="button" class="m2-kn" onclick="_m2AufMailDatei('+i+',\'pdf\')">Mail als PDF</button>':'')+(eml?'<button type="button" class="m2-kn" onclick="_m2AufMailDatei('+i+',\'eml\')">Original</button>':'')+'</div>';
+    if(pdf||eml)h+='<div class="m2-reihe">'+(pdf?_m2AufMailKnopf(i,'pdf',pdf,'Mail als PDF'):'')+(eml?_m2AufMailKnopf(i,'eml',eml,'Original'):'')+'</div>';
     else h+='<p class="m2-hinw">Keine Datei zu dieser Mail gespeichert.</p>';
   });
   let ordner='';
@@ -27582,7 +27643,7 @@ function _m2AufMailsHtml(t){
 }
 function _m2AufMailsBlatt(){
   const t=_m2AufT();if(!t)return;
-  _m2AufBauAuf('mails','E-Mails',_m2AufMailsHtml(t));
+  if(_m2AufBauAuf('mails','E-Mails',_m2AufMailsHtml(t)))_m2AufKopienVorab(_m2AufFeld(t.emailPdfs).concat(_m2AufFeld(t.emailOriginals)));
 }
 function _m2AufMailKlapp(i){
   const t=_m2AufT();if(!t)return;
