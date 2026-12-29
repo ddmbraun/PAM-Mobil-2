@@ -4588,6 +4588,14 @@ body.light{--m2-b:#fff;--m2-p:#f1f2ef;--m2-i:#101314;--m2-l:#2a3338;--m2-l2:#9aa
 .m2 .m2-kal button.m2-and{border-color:transparent;color:var(--m2-m)}
 .m2 .m2-kal button[aria-pressed=true]{background:var(--m2-d);color:var(--m2-dt);border-color:var(--m2-d)}
 .m2-hinw{color:var(--m2-m);font-size:calc(15px*var(--m2-z));padding:6px 0}
+.m2 .m2-kach .m2-ganz{grid-column:1/-1}
+.m2 .m2-li.m2-da,.m2 .m2-zl.m2-da{padding-left:15px;background:var(--m2-p);box-shadow:inset 6px 0 0 var(--m2-i)}
+.m2 .m2-zl.m2-da{grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto}
+.m2-dw{flex:none;font-style:normal;font-weight:800;font-size:calc(14px*var(--m2-z));padding-right:6px;align-self:center}
+.m2-lese{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:4px 0 10px}
+.m2 .m2-offz{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--m2-i);border-radius:12px;padding:10px 12px;margin:4px 0 12px}
+.m2-offz b,.m2-offz small{display:block}
+.m2-offz small{color:var(--m2-m);font-size:calc(15px*var(--m2-z));margin-top:2px}
 .m2-leer{padding:10px 0;border-top:1.5px solid var(--m2-l2)}
 #m2Fuss{position:fixed;left:0;right:0;bottom:0;z-index:8400;display:none;flex-direction:column;background:var(--m2-b)}
 body.m2-an #m2Fuss{display:flex}
@@ -4645,6 +4653,8 @@ body.m2-an.m2-s-zettel .view-toggle{display:none!important}
 body.m2-an .task-list{padding-bottom:calc((var(--m2-fuss,170px) + 16px)/var(--m2-z))}
 body.m2-an #heuteList{padding-bottom:calc((var(--m2-fuss,170px) + 16px)/var(--m2-z))!important}
 body.m2-an .detail-body{padding-bottom:max(100px,calc(var(--m2-fuss,0px) + 12px))}
+.m2-zug{position:fixed;transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:8px;width:max-content;max-width:86vw;box-sizing:border-box;padding:10px 16px;border-radius:24px;background:var(--m2-d);color:var(--m2-dt);font-weight:700;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.m2.m2-zug{color:var(--m2-dt)}
 body.m2-an .toast{bottom:calc(var(--m2-fuss,170px) + 14px)}
 body.m2-an #fotoPendPanel{bottom:calc(var(--m2-fuss,170px) + 10px)!important}
 body.m2-an #m2Zurueck{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:700;padding:10px 12px 10px 8px;white-space:nowrap}
@@ -4759,7 +4769,7 @@ body.m2-auf-neu #m2AufLeiste{display:flex}
 .m2 .m2-pf.m2-pfw{display:none}
 .m2-alz small.m2-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .m2-alauf small.m2-txt{display:block;overflow:visible}
-.m2 .m2-alkurz .m2-li{min-height:50px;padding:7px 0}
+.m2 .m2-alkurz .m2-li{min-height:50px;padding-top:7px;padding-bottom:7px}
 .m2-alkurz:not(.m2-alauf) .m2-li b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .m2 .m2-bdk svg.m2-ic:last-child{transform:rotate(90deg)}
 .m2 .m2-bdk[aria-expanded=true] svg.m2-ic:last-child{transform:rotate(-90deg)}
@@ -5504,7 +5514,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v613';
+const MOB_VERSION='v614';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -5804,7 +5814,7 @@ function _mobOfflineBannerWeg(){try{const b=document.getElementById('mobOfflineB
 function _mobOfflineEditWarnung(){
   if(!_mobOfflineActive||_mobOfflineEditGewarnt)return;
   _mobOfflineEditGewarnt=true;
-  try{alert('📴 Du bist OHNE Netz gestartet.\n\nDiese Änderung geht beim nächsten Verbinden verloren – gerettet werden nur Notizen, Zeiten, Termine und NEU angelegte Aufträge.');}catch(e){}
+  try{alert('📴 Du bist ohne Netz gestartet.\n\nNeue Notizen, Zeiten, Termine und neu angelegte Aufträge bleiben erhalten. Alles andere geht beim nächsten Verbinden verloren.');}catch(e){}
 }
 
 // ── JSON-Replacer: localUrl (data:/blob:) und _uploading aus Fotos heraushalten ──
@@ -11268,12 +11278,17 @@ async function refreshData(){
   // Ausnahme Offline-Start: dort ist loadFile der Weg zurück in den Normalbetrieb.
   if(dirty&&!_mobOfflineActive){
     toast('⚠ Nicht aktualisiert – erst müssen deine Änderungen gespeichert sein (Netz prüfen)','error',5000);
-    return;
+    return false;
   }
-  await loadFile();
+  // Ohne frischen Stand kein „Aktualisiert“. Hat das Laden selbst schon etwas gemeldet, bleibt es dabei.
+  if((await loadFile())===false){
+    if(!document.querySelector('.toast'))toast('Nicht aktualisiert – keine Verbindung zu Google Drive','error',4000);
+    return false;
+  }
   if(currentTaskId){const t=findTaskById(currentTaskId);if(t)renderDetail(t);else closeDetail();}
   else{renderList();if(_mobView==='heute')renderHeuteMobil();}
   toast('✓ Aktualisiert','success');
+  return true;
 }
 // Erzwingt Laden direkt von Drive – lokale Änderungen werden VERWORFEN
 // Nützlich wenn PC-Daten korrekt sind und Mobile falschen Stand zeigt
@@ -13882,6 +13897,8 @@ function _showSchnellFotoPreview(fo, t, opt){
        „📷 Foto“ → „📷 Kamera“ (Befund Frank 08.10., Besichtigung am Tablet). Jetzt kommt nach
        einer KAMERA-Aufnahme eine schmale Leiste ohne Behalten-Frage. Nach Galerie-Bildern
        nicht (Hausregel v191). Sie hält nichts auf: das Versprechen ist oben schon erfüllt. */
+    // Der Standardweg darf das letzte Bild wieder wegwerfen. Wer eigene Fotolisten führt, räumt dort selbst auf.
+    if(kannVerwerfen&&typeof opt.verwerfenFn!=='function')opt=Object.assign({},opt,{wegTask:t,wegFoto:liste[liste.length-1]});
     if(kannWeiteres&&typeof _fotoWeiterLeiste==='function')_fotoWeiterLeiste(opt,kameraFeld,liste.length);
     return versprechen;
   }
@@ -14076,6 +14093,17 @@ function _fotoWeiterLeiste(opt,kameraFeld,anzahl){
   };
   btnFertig.onclick=function(){_fotoWeiterLeisteWeg();};
   bar.appendChild(btnMehr);bar.appendChild(btnFertig);
+  if(opt&&opt.wegTask&&opt.wegFoto){
+    // Zwei Tipps, damit ein Bild nicht aus Versehen weg ist.
+    const btnWeg=mk(anzahl>1?'Letztes wegwerfen':'Wegwerfen','rgba(255,255,255,.18)');
+    let sicher=false;
+    btnWeg.onclick=function(){
+      if(!sicher){sicher=true;btnWeg.textContent='Wirklich wegwerfen?';btnWeg.style.background='#c62828';return;}
+      btnWeg.remove();
+      _fotoDochWeg(opt.wegTask,opt.wegFoto);
+    };
+    bar.appendChild(btnWeg);
+  }
   document.body.appendChild(bar);
   const daneben=function(ev){try{if(!bar.contains(ev.target))_fotoWeiterLeisteWeg();}catch(e){}};
   const uhr=setTimeout(_fotoWeiterLeisteWeg,60000);
@@ -14087,6 +14115,31 @@ function _fotoWeiterLeiste(opt,kameraFeld,anzahl){
 
 // v153: _vorschauBleibt=true, wenn die Vorschau selbst weiterblättert (Serie) – sonst
 // verschwände nach dem ersten Verwerfen das ganze Fenster samt der restlichen Fotos.
+// Ein eben aufgenommenes Foto doch wieder wegwerfen, auch wenn es gerade hochgeht oder schon oben ist.
+// Was unterwegs ist, räumt uploadFoto auf, sobald es ankommt. Eine Datei in Google Drive kommt in den Papierkorb.
+function _fotoDochWeg(t,fo){
+  if(!t||!fo||fo._entscheidung==='verworfen')return;
+  const ziel=findTaskById(t.id)||t;
+  const live=(ziel.fotos||[]).find(f=>f&&f.localKey===fo.localKey)||fo;
+  const id=live.driveId||fo.driveId||'';
+  fo._entscheidung='verworfen';live._entscheidung='verworfen';
+  ziel.fotos=(ziel.fotos||[]).filter(f=>!(f&&f.localKey===fo.localKey));
+  // Hing es schon an einer Leistung oder ihrem Termin, dort auch heraus.
+  if(id)(ziel.turnusListe||[]).forEach(l=>{
+    [l].concat((l&&l.eintraege)||[]).forEach(e=>{if(e&&Array.isArray(e.dateien))e.dateien=e.dateien.filter(d=>!(d&&d.id===id));});
+  });
+  _mobPhotoDelete(fo.localKey);
+  _fotoSpuerenLoeschen(live);
+  scheduleSave();
+  if(id)_fotoDriveWeg(id);
+  toast('Foto weggeworfen','info',2500);
+  if(currentTaskId===ziel.id)renderDetail(ziel);
+  _fotoPendUpdate();
+}
+async function _fotoDriveWeg(id){
+  const a=await _ztlAnhPapierkorb(id);
+  if(a!=='ok'&&a!=='weg')toast('Das Foto ist hier weg, liegt aber noch in Google Drive. Löschen ging dort gerade nicht.','info',6000);
+}
 function _schnellFotoVerwerfen(localKey, name, _vorschauBleibt, _zielTask){
   /* ⛔ v191 — zwei Reparaturen an einer Stelle, beide im Feld gefunden:
 
@@ -19638,7 +19691,9 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
      Foto von einer Leistung, MUSS es das Leistungs-Feld sein — sonst landet die zweite
      Aufnahme am Objekt statt an derselben Leistung, und zwar lautlos. `_tuFotoZiel`
      steht dabei noch, es wird erst von der nächsten Anhäng-Leiste überschrieben. */
-  const _weiterFeld = (_tuZiel&&_tuZiel.lId) ? 'tuFotoKamera' : 'fotoInputCamera';
+  // Beim Foto ohne Auftrag ist meist keiner offen: das Feld des Auftrags hätte das nächste Bild abgewiesen.
+  const _weiterFeld = (_tuZiel&&_tuZiel.lId) ? 'tuFotoKamera'
+    : ((String(_zielTaskId||'').indexOf('fe_')===0) ? 'blitzFotoInput' : 'fotoInputCamera');
   /* ⛔ v191: EIN Dialog nach jeder frischen Aufnahme — überall derselbe.
 
      Bis v190 entschied hier nicht der Weg, sondern „Anzahl × Reiter":
@@ -19687,6 +19742,7 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
      bisher nacheinander nach der Entscheidung (Schalter aus). */
   let success=0,failed=0,lastErr='',_zaehlBasis=fotoObjs.length,_fh=0; // v369: _fh zählt das Hochladen, _fi das Übernehmen
   const _einsHoch=async({file,fo})=>{
+    if(fo._entscheidung==='verworfen')return; // nachträglich weggeworfen, bevor es dran war
     _fh++;setSaveInd('saving','Foto '+_fh+'/'+_zaehlBasis+' hochladen…'); // v369: eigener Zähler – Frank sah „22/17“, weil Übernahme und Upload gleichzeitig an _fi drehten
     try{
       /* v300 (C): Der Drive-Name wird EINMAL festgelegt und gemerkt – an der Karte und im
@@ -19699,6 +19755,8 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
       // Foto an einem Termin einer wiederkehrenden Leistung → Wartungsordner des Termin-Jahres (alle Fotos dieses Aufrufs haben dasselbe Ziel)
       if(fo.tuLeistung&&typeof _tuWartungsZielMob==='function')folderId=await _tuWartungsZielMob(findTaskById(_taskId)||t,fo,folderId);
       const meta=await _uploadOneFotoToDrive(file,folderId,_vorab.uploadName);
+      // Während des Hochladens weggeworfen: nicht wieder anhängen, die Datei gleich in den Papierkorb.
+      if(fo._entscheidung==='verworfen'){_fotoDriveWeg(meta.id);return;}
       // v146: die HOCHGELADENE Fassung cachen (komprimiert + ggf. GPS-gestempelt) – vorher
       // lag das rohe Kamera-Original im Cache und der 📍-Dialog zeigte „KEIN Aufnahmeort",
       // obwohl die Drive-Datei längst Koordinaten hatte (Befund Frank 31.07.).
@@ -19720,6 +19778,7 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
       _mobPhotoSetMeta(fo.localKey,{done:1}); // Blob bleibt als Anzeige-Cache, zählt aber nicht mehr als offen
       success++;
     }catch(e){
+      if(fo._entscheidung==='verworfen')return;
       // Upload fehlgeschlagen – Foto bleibt lokal via localKey erhalten
       const live=_fotoLive(_taskId,fo);
       live._uploading=false;
@@ -19801,6 +19860,8 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
      — und _fotoLive pusht ein nicht gefundenes Foto zurück in die Liste. Damit machte
      diese eine Zeile jedes Verwerfen wieder rückgängig, und das Bild landete beim
      nächsten Nachladen sogar noch in Drive. Das war der zweite der beiden Wege. */
+  // Was während des Hochladens weggeworfen wurde, zählt ab hier nicht mehr.
+  for(let i=_behalten.length-1;i>=0;i--)if(_behalten[i].fo._entscheidung==='verworfen')_behalten.splice(i,1);
   for(const o of _behalten)_fotoLive(_taskId,o.fo);
   const _tl=findTaskById(_taskId)||t;
   /* ⛔ v192: Im Baudoku-Reiter ist der Foto-Kasten zugeklappt (Wunsch Frank: „alles
@@ -19824,6 +19885,7 @@ async function uploadFoto(files,_zielTaskId,_tuZiel){
   if(_behalten.length>1)_fotoTextHintShow(_taskId,_behalten.map(o=>o.fo.localKey));
   if(success&&failed)toast('⚠ '+success+' hochgeladen, '+failed+' lokal gespeichert','info');
   else if(!success&&failed)toast('⚠ Upload fehlgeschlagen – Foto lokal gespeichert','info');
+  return _behalten.length;
   }finally{
     _fotoUploadInFlight=Math.max(0,_fotoUploadInFlight-1);if(typeof _fotoWakeSync==='function')_fotoWakeSync(); // v370
     if(_fotoUploadInFlight===0&&_fotoSaveAusstehend){_fotoSaveAusstehend=false;try{forceSave();}catch(e){console.warn('[uploadFoto] Nachspeichern:',e);}} // v368 (B)
@@ -19933,7 +19995,9 @@ async function _blitzFotoFiles(files){
   const t=_ensureFotoEingangTask();
   if(!t){toast('Foto-Eingang konnte nicht angelegt werden','error');return;}
   toast('📷 Blitz-Foto → „'+t.title+'"','info',2000);
-  await uploadFoto(files,t.id);
+  const da=await uploadFoto(files,t.id);
+  // Nichts übernommen oder alles weggeworfen: dann liegt auch nichts im Foto-Eingang.
+  if(!da)return;
   /* v185: Beim Blitz-Foto liegt der Sammler bewusst im Hintergrund – es geht also
      weder das Vollbild auf noch die Vorschau aus dem Schnell-Reiter. Bis v184 stand
      man danach wieder auf dem Board und musste den runden Knopf neu suchen; für eine
@@ -20354,7 +20418,11 @@ async function _driveThumbLinkHolen(id){
       _thumbLinkCache.set(id,l);
       return l;
     }
-  }catch(e){console.warn('[Vorschau] thumbnailLink:',e);}
+  }catch(e){
+    // Kein Netz ist keine Antwort: nicht merken, sonst bliebe das kleine Bild auch mit Empfang weg.
+    console.warn('[Vorschau] thumbnailLink:',e);
+    return '';
+  }
   _thumbLinkCache.set(id,''); // nicht bei jedem Neuaufbau erneut fragen
   return '';
 }
@@ -20448,6 +20516,9 @@ function _fotoVorschauLaden(f,img,opts){
   // v156: der HV-Bilder-Cache (gleiche Herkunft, kennt zu manchen Drive-Ids bereits eine
   // fertige Vorschau-Adresse) hing bisher nur am alten renderFotos-Weg.
   if(id){const _hv=_hvBildCacheLookupMob(id);if(_hv)quellen.push({name:'HV-Adresse',holen:()=>_hv,bauen:true});}
+  // Die frische Vorschau-Adresse von Drive, wie bei den Dokumenten: anzeigen darf der Browser sie,
+  // auslesen nicht. Ohne diese Stufe holt die nächste Zeile für ein kleines Bild das ganze Foto.
+  if(id&&!_lokalBearbeitet)quellen.push({name:'Drive (Vorschau-Adresse)',holen:()=>_driveThumbLink(id),bauen:true});
   // letzte Not: der alte Weg inkl. Vollbild-Rückfall (selten, z.B. Datei ohne Thumbnail).
   // Das Ergebnis ist ein EIGENER Abruf (blob:) und damit auslesbar – daraus lässt sich das
   // Vorschaubild bauen, das über die fremde Adresse nicht zu bekommen war.
@@ -20467,8 +20538,9 @@ function _fotoVorschauLaden(f,img,opts){
       if(s&&(f.thumbnail===s||f.thumbnailLink===s)){
         if(f.thumbnail===s)f.thumbnail=null;
         if(f.thumbnailLink===s)f.thumbnailLink=null;
-        _thumbLinkCache.delete(id);
       }
+      // Nur vergessen, was wirklich tot ist. Eine eben erst geholte Adresse bleibt, die nächste Stufe zeigt sie.
+      if(s&&_thumbLinkCache.get(id)===s)_thumbLinkCache.delete(id);
     }
   });
 }
@@ -21064,9 +21136,32 @@ async function _feDriveMove(fileId,newParent){
 // Tap auf Thumbnail → Lightbox in der App (mit Fallback-Link zum Drive-Viewer)
 // ── Mobile Lightbox ──────────────────────────────────────────────
 let _lbLadeMarke=0; // v156: verhindert, dass ein spät eintreffendes Vorschaubild das schon gezeigte Vollbild überschreibt
+let _lbRichtung=1; // wohin zuletzt geblättert wurde: 1 = weiter, -1 = zurück
+// Holt das nächste Foto in Blätterrichtung groß, während das jetzige angesehen wird. Es geht in
+// denselben Zwischenspeicher, aus dem die Großansicht liest. Immer nur eins, damit unterwegs nicht
+// der ganze Auftrag geladen wird, und erst nach kurzem Verweilen: wer schnell durchblättert, soll
+// nicht auf Fotos warten, die er überspringt.
+function _lbNaechstesVorab(i){
+  setTimeout(function(){
+    try{
+      const lb=document.getElementById('lightbox');
+      if(!lb||!lb.classList.contains('open')||_lbFotoIdx!==i)return;
+      if(_mobOhneEmpfang())return;
+      const t=currentTask(),n=(t&&t.fotos)?t.fotos.length:0;
+      if(n<2)return;
+      const f=t.fotos[(i+_lbRichtung+n)%n];
+      if(!f||_fotoIstVideo(f)||(f.editedName&&!f.editedDriveId))return;
+      const id=f.editedDriveId||f.driveId||'';
+      if(!id||_fotoBlobCache.has(id))return;
+      _fetchFotoBlob(id).catch(function(){});
+    }catch(e){console.warn('[Großansicht] nächstes Foto:',e);}
+  },400);
+}
 async function openFotoFullscreen(i){
   const t=currentTask();if(!t||!t.fotos||!t.fotos[i])return;
   const f=t.fotos[i];
+  const _lbOffen=document.getElementById('lightbox');
+  if(!_lbOffen||!_lbOffen.classList.contains('open'))_lbRichtung=1; // frisch geöffnet: von vorn nach hinten
   const _vid=f.editedDriveId||f.driveId||'';
   const viewUrl=_vid?'https://drive.google.com/file/d/'+_vid+'/view':(f.url||'');
   // v156: Videos gehören nicht in die Bild-Lightbox – dort erschien bisher nur
@@ -21138,6 +21233,7 @@ async function openFotoFullscreen(i){
     const url=await _fetchFotoBlob(_vid);
     zeigen(url,false);
   }
+  if(typeof _lbNaechstesVorab==='function')_lbNaechstesVorab(i);
 }
 async function removeFoto(i){
   const t=currentTask();if(!t||!t.fotos||!t.fotos[i])return;
@@ -24674,8 +24770,14 @@ function _m2StSeitWort(t,zeit){
 }
 
 // ── Start-Seite: zeichnen ──
+// Steht der Auftrag am breiten Tablet rechts offen, trägt seine Zeile links einen Strich und das Wort „offen“.
 function _m2KnopfAuftrag(id,klasse,innen){
-  return '<button type="button" class="'+klasse+'" onclick="_m2Auf(\''+_jsa(id)+'\')">'+innen+'</button>';
+  const da=!!(_m2.zwei&&_m2.aufNeu&&String(currentTaskId||'')===String(id));
+  if(da){
+    const vor=_m2Ic('vor'),wort='<em class="m2-dw">gewählt</em>';
+    innen=(innen.slice(-vor.length)===vor)?(innen.slice(0,-vor.length)+wort):(innen+wort);
+  }
+  return '<button type="button" class="'+klasse+(da?' m2-da" aria-current="true':'')+'" onclick="_m2Auf(\''+_jsa(id)+'\')">'+innen+'</button>';
 }
 function _m2StAuftragHtml(x,stark){
   const ort=x.board+(x.t.status?(', '+x.t.status):'');
@@ -24828,6 +24930,7 @@ function _m2StartZeichnen(){
   if(h!==_m2.startHtml){_m2.startHtml=h;ziel.innerHTML=h;}
 }
 function _m2LeistungErledigt(taskId,lId){
+  if(_m2OffNein(_m2Finde(taskId)))return;
   _tuMobErledigt(taskId,lId);
   _m2StartZeichnen();
 }
@@ -24927,6 +25030,63 @@ function _m2StandWort(ts){
   return 'vom '+p(d.getDate())+'.'+p(d.getMonth()+1)+'., '+uhr+((Date.now()-d.getTime()>86400000)?' (älter als ein Tag)':'');
 }
 function _m2FotoWort(n){return n+(n===1?' Foto wartet':' Fotos warten');}
+// ── Ohne Empfang gestartet ──
+// Dann zeigt das Programm den letzten Stand vom Gerät. Beim Verbinden kommen davon nur neue Notizen,
+// neue Zeiten, Termine und neu angelegte Aufträge mit. Alles andere wird deshalb gar nicht erst
+// angenommen, statt später still zu verschwinden.
+function _m2OffStart(){
+  try{return !!_mobOfflineActive;}catch(e){return false;}
+}
+// Mit Empfang gestartet, der frische Stand ist aber noch unterwegs: das dauert nur Augenblicke.
+function _m2OffVerbindet(){
+  return navigator.onLine!==false&&!_m2El('mobOfflineBanner');
+}
+function _m2OffGilt(t){
+  return _m2OffStart()&&!(t&&t._offlineNeu);
+}
+// Sagt nein und warum. true heißt: nichts ändern.
+function _m2OffNein(t){
+  if(!_m2OffGilt(t))return false;
+  if(_m2OffVerbindet())toast('Noch nicht verbunden. Bitte gleich noch einmal tippen.','info',4000);
+  else toast('Geht gerade nicht: Du hast ohne Empfang gestartet, das ginge später verloren. Neue Notizen, Zeiten und Termine gehen.','info',7000);
+  return true;
+}
+// Steht oben in Blättern, in denen sich gerade nichts sichern lässt.
+function _m2OffZeile(t){
+  if(!_m2OffGilt(t)||_m2OffVerbindet())return '';
+  return '<p class="m2-offz">'+_m2Ic('wolke')+'<span><b>Sichern geht hier gerade nicht</b><small>Du hast ohne Empfang gestartet, es ginge später verloren. Neue Notizen, Zeiten und Termine gehen.</small></span></p>';
+}
+// Was nach dem Start ohne Empfang entstanden ist, kommt beim Verbinden mit und lässt sich auch noch ändern.
+function _m2OffMerken(x){
+  if(!x||!_m2OffStart())return;
+  if(!_m2.offNeu)_m2.offNeu=[];
+  _m2.offNeu.push(x);
+}
+function _m2OffNeu(x){
+  if(!x)return false;
+  if(_m2.offNeu&&_m2.offNeu.indexOf(x)>=0)return true;
+  let start=NaN;try{start=new Date(_mobOfflineStandTs||'').getTime();}catch(e){start=NaN;}
+  // Alte Notizen tragen ein deutsches Datum. Das liest nur der Helfer richtig, sonst gälte der 8. Januar als 1. August.
+  const d=_mtbParseTs(x.ts),wann=(typeof x.uhrStart==='number')?x.uhrStart:(d?d.getTime():NaN);
+  return start>0&&wann>start;
+}
+// Formulare, Dachplan und die bisherige Seite lassen sich ansehen. Vorher wird gesagt, was mit Änderungen passiert.
+function _m2OffFrage(t,wort,weiter){
+  if(!_m2OffGilt(t))return false;
+  _m2.offWeiter=weiter;
+  const v=_m2OffVerbindet();
+  _m2BlattAuf('nuransehen','Nur ansehen',_m2BlattKopf('Nur ansehen')
+    +'<p>'+(v?'Die Verbindung steht noch nicht. ':'Du hast ohne Empfang gestartet. ')+_m2E(wort)+' kannst du ansehen. Was du darin änderst, geht beim Verbinden verloren.</p>'
+    +'<p class="m2-hinw">'+(v?'Warte einen Augenblick, dann geht auch das Ändern.':'Brauchst du jetzt ein Formular, leg einen neuen Auftrag an. Der bleibt mit allem, was darin steht.')+'</p>'
+    +'<div class="m2-reihe"><button type="button" class="m2-kn m2-voll m2-breit" onclick="_m2OffWeiter()">Nur ansehen</button></div>');
+  return true;
+}
+function _m2OffWeiter(){
+  const f=_m2.offWeiter;
+  _m2.offWeiter=null;
+  _m2BlattZu();
+  if(typeof f==='function')f();
+}
 function _m2Meldungen(){
   const m=[];
   const off=(navigator.onLine===false);
@@ -24966,6 +25126,9 @@ function _m2HinweisZeichnen(){
   if(_m2.fotoVorher>0&&_m2.fotoZahl===0)toast('Alle Fotos gesichert','success',3000);
   _m2.fotoVorher=_m2.fotoZahl;
   if(_m2.blatt==='hinweis')_m2HinweisBlatt();
+  // Wieder verbunden: der Hinweis „Sichern geht hier gerade nicht“ in einem offenen Blatt geht weg.
+  const z=document.querySelector('#m2Blatt .m2-offz');
+  if(z&&!_m2OffStart()){z.remove();_m2AufBald();}
 }
 function _m2HinweisBlatt(){
   const m=_m2Meldungen();
@@ -25019,7 +25182,9 @@ function _m2EntwurfMerken(name,text){
 }
 function _m2ZielId(){
   if(_m2.zielId&&_m2Finde(_m2.zielId))return _m2.zielId;
-  return _m2UhrStand().id||'';
+  // Ohne laufende Uhr ist kein Auftrag von selbst gemeint. Dann wird gefragt, nicht still einer genommen.
+  const u=_m2UhrStand();
+  return (u.laeuft&&_m2Finde(u.id))?u.id:'';
 }
 function _m2ZielZeile(zurueck){
   const t=_m2Finde(_m2ZielId());
@@ -25029,17 +25194,23 @@ function _m2Festhalten(frisch){
   if(frisch!==false)_m2.zielId='';
   const h=_m2BlattKopf('Festhalten')+_m2ZielZeile('festhalten')
     +'<div class="m2-kach">'
-    +'<button type="button" onclick="_m2NotizBlatt()">'+_m2Ic('stift')+'<span>Notiz</span></button>'
+    +'<button type="button" onclick="_m2ZumAuftrag(\'notiz\')">'+_m2Ic('stift')+'<span>Notiz</span></button>'
     +'<button type="button" onclick="_m2ZumAuftrag(\'form\')">'+_m2Ic('form')+'<span>Formular</span></button>'
-    +'<button type="button" onclick="_m2ZumAuftrag(\'weiter\')">'+_m2Ic('ordner')+'<span>Weiteres</span></button>'
-    +'<button type="button" onclick="_m2NeuerAuftrag()">'+_m2Ic('plus')+'<span>Neuer Auftrag</span></button>'
+    +'<button type="button" class="m2-ganz" onclick="_m2ZumAuftrag(\'weiter\')">'+_m2Ic('ordner')+'<span>Weiteres</span></button>'
     +'</div>'
-    +'<p class="m2-hinw">„Formular“ und „Weiteres“ öffnen den Auftrag und zeigen dort gleich die Auswahl.</p>';
+    +'<p class="m2-hinw">„Formular“ und „Weiteres“ öffnen den Auftrag und zeigen dort gleich die Auswahl.</p>'
+    +'<h3 class="m2-ue">Gibt es noch nicht</h3>'
+    +'<div class="m2-kach">'
+    +'<button type="button" onclick="_m2NeueInfo()">'+_m2Ic('info')+'<span>Neue Info</span></button>'
+    +'<button type="button" onclick="_m2NeuerAuftrag()">'+_m2Ic('plus')+'<span>Neuer Auftrag</span></button>'
+    +'</div>';
   _m2BlattAuf('festhalten','Festhalten',h);
 }
 function _m2ZumAuftrag(was){
   const id=_m2ZielId();
-  if(!id){_m2ZielBlatt('festhalten');toast('Bitte erst einen Auftrag wählen','info');return;}
+  // Erst fragen, wohin. Nach der Wahl geht es genau hier weiter.
+  if(!id){_m2ZielBlatt(was);return;}
+  if(was==='notiz'){_m2NotizBlatt();return;}
   _m2Auf(id);
   if(!_m2Sichtbar('detailScreen'))return;
   if(_m2.aufNeu){
@@ -25047,9 +25218,15 @@ function _m2ZumAuftrag(was){
     else if(was==='weiter')_m2AufWeiterBlatt();
   }else if(was==='form'){try{_mBereichOeffnen('Pruefformulare');}catch(e){console.warn('[M2] Bereich:',e);}}
 }
-function _m2NeuerAuftrag(){
+// Beides ist dasselbe Fenster „Schnell erfassen“. Es öffnet mit „Nur Info“, für einen Auftrag wird umgestellt.
+function _m2NeueInfo(){
   _m2BlattZu();
   newTask();
+}
+function _m2NeuerAuftrag(){
+  _m2NeueInfo();
+  const s=_m2El('quickAddSheet');
+  if(s&&s.style.display==='block')_qaModusSetzen('auftrag');
 }
 function _m2NotizBlatt(){
   const h=_m2BlattKopf('Notiz')+_m2ZielZeile('notiz')
@@ -25158,13 +25335,14 @@ function _m2ZielListe(q){
     return raus.slice(0,30);
   }
   const u=_m2UhrStand();
-  if(u.id)nimm(_m2Finde(u.id),u.laeuft?'Hier läuft die Uhr':'Steht bei der Uhr');
+  if(u.laeuft)nimm(_m2Finde(u.id),'Hier läuft die Uhr');
   _m2TagDaten(_m2TagIso(0)).termine.forEach(function(x){nimm(x.t,'Heute, '+_m2VonBis(x.tm));});
   _m2ZuletztLesen().forEach(function(id){nimm(_m2Finde(id),'Zuletzt geöffnet');});
+  if(!u.laeuft&&u.id){raus.splice(11);nimm(_m2Finde(u.id),'Steht bei der Uhr');}
   return raus.slice(0,12);
 }
 function _m2ZielBlatt(zurueck){
-  _m2.zielZurueck=(zurueck==='notiz')?'notiz':'festhalten';
+  _m2.zielZurueck=['notiz','form','weiter'].indexOf(zurueck)>=0?zurueck:'festhalten';
   const h=_m2BlattKopf('Wohin damit?')
     +'<input type="search" class="m2-such" id="m2ZielSuche" oninput="_m2ZielZeichnen()" placeholder="Auftrag suchen" aria-label="Auftrag suchen" autocomplete="off">'
     +'<div id="m2ZielListe"></div>';
@@ -25185,7 +25363,7 @@ function _m2ZielZeichnen(){
 }
 function _m2ZielWahl(id){
   _m2.zielId=id;
-  if(_m2.zielZurueck==='notiz')_m2NotizBlatt();else _m2Festhalten(false);
+  if(_m2.zielZurueck==='festhalten')_m2Festhalten(false);else _m2ZumAuftrag(_m2.zielZurueck);
 }
 
 // ── Aufträge-Seite ──
@@ -25293,11 +25471,18 @@ function _m2AlAngelegt(t,z){
 // ── Aufträge-Seite: was gehört in die Liste ──
 // Ohne Suche: die Aufträge der gewählten Boards. Was am PC fürs Handy ausgeblendet ist, bleibt
 // draußen, bis der Knopf am Ende der Liste es zeigt. Bei „Überfällig“ wird nichts ausgeblendet.
+// Der Tages-Sammler für Fotos ohne Auftrag ist kein Auftrag. Seine Fotos stehen unter „Mehr“ bei „Noch ohne
+// Auftrag“ und im Auftrag unter „Foto-Eingang“. Liegt mehr darin (Videos, Notizen), bleibt er in der Liste,
+// denn das zeigt sonst keine Stelle. Die Suche findet ihn immer.
+function _m2AlNurSammler(t){
+  if(String(t.id||'').indexOf('fe_')!==0||_m2AufFeld(t.notizVerlauf).length)return false;
+  return !_m2AufFeld(t.fotos).some(function(f){try{return !!f&&_fotoIstVideo(f);}catch(e){return true;}});
+}
 function _m2AlMenge(w){
-  if(w.art==='ueberf')return {liste:_m2Alle().filter(function(x){return _m2Ueberf(x.t);}),versteckt:0};
+  if(w.art==='ueberf')return {liste:_m2Alle().filter(function(x){return _m2Ueberf(x.t)&&!_m2AlNurSammler(x.t);}),versteckt:0};
   const alle=[];
   ((w.art==='board')?[w.board]:_m2AlBoards()).forEach(function(bn){
-    _m2AufFeld(boards[bn]).forEach(function(t){if(t&&t.id&&!t.archiviert)alle.push({t:t,board:bn});});
+    _m2AufFeld(boards[bn]).forEach(function(t){if(t&&t.id&&!t.archiviert&&!_m2AlNurSammler(t))alle.push({t:t,board:bn});});
   });
   const versteckt=alle.filter(function(x){return !!x.t.mobilAusblenden;}).length;
   return {liste:(versteckt&&!_m2.alAusZeigen)?alle.filter(function(x){return !x.t.mobilAusblenden;}):alle,versteckt:versteckt};
@@ -25758,8 +25943,9 @@ function _m2AltFelderZurueck(merk){
   });
 }
 // Öffnet einen Bereich der bisherigen Auftrag-Seite. Ohne Angabe: die ganze bisherige Seite.
-function _m2AufAlt(bereich,bau){
+function _m2AufAlt(bereich,bau,trotzdem){
   const t=_m2AufT();if(!t)return;
+  if(trotzdem!==true&&_m2OffFrage(t,'Die bisherige Seite',function(){_m2AufAlt(bereich,bau,true);}))return;
   _m2BlattZu();
   const merk=_m2AltFelder();
   _m2.aufAlt=true;
@@ -25961,7 +26147,7 @@ function _m2AufFilterKopf(t,filter){
   if(filter==='fotos'){
     return '<div class="m2-reihe m2-fkr"><button type="button" class="m2-kn" onclick="_m2AufFotosTeilen()">Fotos teilen</button>'
       +'<button type="button" class="m2-kn" onclick="_m2AufGalerie()">Aus Galerie</button>'
-      +'<button type="button" class="m2-kn" onclick="_m2AufEingang()">Foto-Eingang</button>'
+      +((String(t.id).indexOf('fe_')===0)?'':'<button type="button" class="m2-kn" onclick="_m2AufEingang()">Foto-Eingang</button>')
       +((_m2AufFeld(t.fotos).filter(Boolean).length&&_m2AufFeld(t.turnusListe).filter(Boolean).length)?'<button type="button" class="m2-kn" onclick="_m2AufLeistZuordnen()">Einer Leistung zuordnen</button>':'')+'</div>';
   }
   return '';
@@ -26053,6 +26239,7 @@ function _m2AufZeichnen(){
 
 // ── Auftrag-Seite: antippen ──
 function _m2AufVbEnde(bi){
+  if(_m2OffNein(_m2AufT()))return;
   try{if(typeof _fsVbEndeNachtragen==='function')_fsVbEndeNachtragen(bi);}catch(e){console.warn('[M2] Ende eintragen:',e);}
 }
 function _m2AufFilter(f){
@@ -26075,15 +26262,26 @@ function _m2AufAeltere(){
   _m2AufZeichnen();
 }
 function _m2AufNotizAuf(i){
+  const t=_m2AufT(),n=t?_m2AufFeld(t.notizVerlauf)[i]:null;
+  // Eine Notiz von früher ändern oder abhaken: ohne Empfang gestartet stünde sie nach dem Verbinden
+  // doppelt da, oder der Haken wäre weg. Deshalb gibt es sie dann nur zum Lesen.
+  if(n&&!_m2OffNeu(n)&&_m2OffGilt(t)){
+    _m2BlattAuf('notizlesen','Notiz lesen',_m2BlattKopf('Notiz lesen')
+      +'<div class="m2-lese">'+_m2E(String(n.text||''))+'</div>'
+      +(n.done?'<p class="m2-hinw">erledigt</p>':'')+_m2OffZeile(t));
+    return;
+  }
   openNotizPopup(i);
 }
 function _m2AufFotoAuf(i){
   try{const p=openFotoFullscreen(i);if(p&&p.catch)p.catch(function(e){console.warn('[M2] Foto:',e);});}catch(e){console.warn('[M2] Foto:',e);}
 }
-function _m2AufPinAuf(id){
+function _m2AufPinAuf(id,trotzdem){
+  if(trotzdem!==true&&_m2OffFrage(_m2AufT(),'Den Dachplan',function(){_m2AufPinAuf(id,true);}))return;
   try{if(window.Dachplan&&window.Dachplan.openPin)window.Dachplan.openPin(id);}catch(e){console.warn('[M2] Dachplan:',e);}
 }
-function _m2AufDachplan(){
+function _m2AufDachplan(trotzdem){
+  if(trotzdem!==true&&_m2OffFrage(_m2AufT(),'Den Dachplan',function(){_m2AufDachplan(true);}))return;
   _m2BlattZu();
   try{if(window.Dachplan&&window.Dachplan.open)window.Dachplan.open();}catch(e){console.warn('[M2] Dachplan:',e);}
 }
@@ -26094,8 +26292,16 @@ function _m2AufGalerie(){
   _m2BlattZu();
   const e=_m2El('fotoInputGallery');if(e)e.click();
 }
+// Lose Fotos für diesen Auftrag aussuchen. Dieselbe Liste wie „Noch ohne Auftrag“, nur steht das Ziel schon fest.
 function _m2AufEingang(){
-  _feImportOeffnen();
+  if(!_m2.meLoseLauf)_m2.meLoseWahl={};
+  _m2AufEingangBlatt();
+}
+function _m2AufEingangBlatt(){
+  const t=_m2AufT();if(!t)return;
+  const b=_m2El('m2Blatt');
+  const stand=(b&&_m2.blatt==='eingang')?_m2MeLoseBildStand(b):{};
+  if(_m2AufBauAuf('eingang','Foto-Eingang',_m2BlattKopf('Foto-Eingang')+_m2OffZeile(t)+_m2MeLoseHtml(t))&&b)_m2MeLoseBilder(b,stand);
 }
 // Das Foto geht in diesen Auftrag, nicht in den Foto-Eingang.
 function _m2AufFoto(){
@@ -26122,7 +26328,7 @@ function _m2AufUhr(){
 function _m2AufMeldungBlatt(){
   const t=_m2AufT();if(!t)return;
   const name='meld_'+t.id;
-  const h=_m2BlattKopf('Meldung')
+  const h=_m2BlattKopf('Meldung')+_m2OffZeile(t)
     +'<textarea class="m2-feld" id="m2AufMeldFeld" oninput="_m2EntwurfMerken(\''+_jsa(name)+'\',this.value)" placeholder="Was wurde gemeldet?" aria-label="Text der Meldung"></textarea>'
     +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufMeldungSichern()">'+_m2Ic('ok')+'<span>Meldung sichern</span></button></div>'
     +'<p class="m2-hinw">Der Text bleibt stehen, bis er gesichert ist, auch wenn du dieses Blatt schließt.</p>';
@@ -26133,6 +26339,7 @@ function _m2AufMeldungBlatt(){
 function _m2AufMeldungSichern(){
   const t=_m2AufT(),f=_m2El('m2AufMeldFeld');
   if(!t||!f)return;
+  if(_m2OffNein(t))return;
   t.desc=String(f.value||'').trim();
   forceSave();
   _m2EntwurfMerken('meld_'+t.id,'');
@@ -26150,6 +26357,7 @@ function _m2AufCkSichern(t,liste){
 }
 function _m2AufHaken(i){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const l=(t.checkliste||[]).slice();
   if(!l[i])return;
   l[i]=Object.assign({},l[i],{done:!l[i].done});
@@ -26170,7 +26378,7 @@ function _m2AufPunktBlatt(i){
   _m2.aufPunkt=neu?-1:i;
   _m2.aufFrage='';
   const titel=neu?'Punkt dazu':'Punkt ändern';
-  let h=_m2BlattKopf(titel)
+  let h=_m2BlattKopf(titel)+_m2OffZeile(t)
     +'<input type="text" class="m2-such" id="m2AufPunktFeld" oninput="_m2AufPunktTipp(this.value)" placeholder="Was ist zu tun?" aria-label="Text des Punktes" autocomplete="off">'
     +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufPunktSichern()">'+_m2Ic('ok')+'<span>'+(neu?'Punkt sichern':'Änderung sichern')+'</span></button></div>';
   if(!neu)h+='<div class="m2-reihe" id="m2AufPunktWeg"><button type="button" class="m2-kn m2-breit" onclick="_m2AufPunktWeg()">'+_m2Ic('x')+'<span>Punkt löschen</span></button></div>';
@@ -26185,6 +26393,7 @@ function _m2AufPunktBlatt(i){
 function _m2AufPunktSichern(){
   const t=_m2AufT(),f=_m2El('m2AufPunktFeld');
   if(!t||!f)return;
+  if(_m2OffNein(t))return;
   const text=String(f.value||'').trim();
   if(!text){toast('Bitte zuerst Text eingeben','info');return;}
   const l=(t.checkliste||[]).slice(),i=_m2.aufPunkt;
@@ -26196,6 +26405,7 @@ function _m2AufPunktSichern(){
 }
 function _m2AufPunktWeg(){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const i=_m2.aufPunkt,l=(t.checkliste||[]).slice();
   if(!(i>=0)||!l[i])return;
   if(_m2.aufFrage!=='punkt'){
@@ -26239,7 +26449,7 @@ function _m2AufZeitBlatt(i){
     if(e&&typeof e==='object'&&e.alt===_m2AufZeitSig(z))w={date:String(e.date||''),von:String(e.von||''),bis:String(e.bis||''),beschreibung:String(e.beschreibung||''),art:(e.art!=null)?String(e.art):w.art};
   }catch(e){}
   const titel=neu?'Zeit nachtragen':'Zeit ändern';
-  let h=_m2BlattKopf(titel)
+  let h=_m2BlattKopf(titel)+((neu||_m2OffNeu(z))?'':_m2OffZeile(t))
     +'<label class="m2-fl">Tag<input type="date" class="m2-such" id="m2AufZeitTag" oninput="_m2AufZeitTipp()"></label>'
     +'<div class="m2-reihe"><label class="m2-fl">Beginn<input type="time" class="m2-such" id="m2AufZeitVon" oninput="_m2AufZeitTipp()"></label>'
     +'<label class="m2-fl">Ende<input type="time" class="m2-such" id="m2AufZeitBis" oninput="_m2AufZeitTipp()"></label></div>'
@@ -26264,11 +26474,13 @@ function _m2AufZeitSichern(){
   if(vm!==null&&bm!==null&&bm<=vm){toast('Das Ende liegt nicht nach dem Beginn','info');return;}
   if(i>=0){
     const z=(t.zeitEntries||[])[i];if(!z)return;
+    if(!_m2OffNeu(z)&&_m2OffNein(t))return;
     z.date=w.date;z.von=w.von;z.bis=w.bis;z.beschreibung=w.beschreibung;
     if(w.art!==String(z.art||''))z.art=w.art;
   }else{
     if(!Array.isArray(t.zeitEntries))t.zeitEntries=[];
     t.zeitEntries.push({date:w.date,von:w.von,bis:w.bis,beschreibung:w.beschreibung,art:w.art,quelle:ZEIT_QUELLE_HANDY});
+    _m2OffMerken(t.zeitEntries[t.zeitEntries.length-1]);
   }
   forceSave();
   _m2EntwurfMerken(_m2AufZeitName(t,i),'');
@@ -26279,6 +26491,7 @@ function _m2AufZeitWeg(){
   const t=_m2AufT();if(!t)return;
   const i=_m2.aufZeit;
   if(!(i>=0)||!(t.zeitEntries||[])[i])return;
+  if(!_m2OffNeu(t.zeitEntries[i])&&_m2OffNein(t))return;
   if(_m2.aufFrage!=='zeit'){
     _m2.aufFrage='zeit';
     const z=_m2El('m2AufZeitWeg');
@@ -26298,7 +26511,7 @@ function _m2AufFormBlatt(){
     _m2BlattAuf('form','Formular',h+'<p>Für diese Karte gibt es keine Formulare.</p>');
     return;
   }
-  h+='<h3 class="m2-ue">Neu anlegen</h3>';
+  h+=_m2OffZeile(t)+'<h3 class="m2-ue">Neu anlegen</h3>';
   M2_AUF_FORM.forEach(function(f,i){
     if(typeof window[f[0]]!=='function')return;
     h+='<button type="button" class="m2-li" onclick="_m2AufFormNeu('+i+')"><span><b>'+_m2E(f[1])+'</b></span>'+_m2Ic('plus')+'</button>';
@@ -26318,14 +26531,16 @@ function _m2AufFormBlatt(){
 }
 function _m2AufFormNeu(i){
   const f=M2_AUF_FORM[i];if(!f||!_m2AufT())return;
+  if(_m2OffNein(_m2AufT()))return;
   _m2BlattZu();
   const fn=window[f[0]];
   if(typeof fn!=='function'){toast('Dieses Formular ist gerade nicht geladen','error');return;}
   try{fn.apply(null,f[2]?[undefined,f[2]]:[]);}catch(e){console.warn('[M2] Formular:',e);toast('Das Formular ließ sich nicht öffnen','error');}
 }
-function _m2AufFormAuf(bi){
+function _m2AufFormAuf(bi,trotzdem){
   const t=_m2AufT(),b=t?(t.pruefberichte||[])[bi]:null;
   if(!b)return;
+  if(trotzdem!==true&&_m2OffFrage(t,'Das Formular',function(){_m2AufFormAuf(bi,true);}))return;
   _m2BlattZu();
   try{
     if(b.vorlage==='wartungsprotokoll')_openWartungsprotokollMobil(bi);
@@ -26351,10 +26566,12 @@ function _m2AufWeiterBlatt(){
   _m2BlattAuf('weiter','Weiteres',h);
 }
 function _m2AufSkizze(){
+  if(_m2OffNein(_m2AufT()))return;
   _m2BlattZu();
   try{_skizzeOpen();}catch(e){console.warn('[M2] Skizze:',e);}
 }
 function _m2AufStandort(){
+  if(_m2OffNein(_m2AufT()))return;
   _m2BlattZu();
   try{const p=_captureStandort();if(p&&p.catch)p.catch(function(e){console.warn('[M2] Standort:',e);});}catch(e){console.warn('[M2] Standort:',e);}
 }
@@ -26426,19 +26643,23 @@ function _m2AufAendernBlatt(){
   _m2BlattAuf('aendern','Auftrag ändern',h);
 }
 function _m2AufTitel(){
+  if(_m2OffNein(_m2AufT()))return;
   _m2BlattZu();
   _editTaskTitleMob();
   _m2AufBald();
 }
 function _m2AufAdresse(){
+  if(_m2OffNein(_m2AufT()))return;
   _m2BlattZu();
   _openAdrPopup('task');
 }
 function _m2AufHaus(id){
+  if(_m2OffNein(_m2Finde(id)))return;
   _m2BlattZu();
   _objZuordnenMobOeffnen(id);
 }
 function _m2AufHausNeu(id){
+  if(_m2OffNein(_m2Finde(id)))return;
   _m2BlattZu();
   _objNeuAusTask(id);
 }
@@ -26559,7 +26780,7 @@ function _m2AufPersonalBlatt(){
   const liste=_m2AufFeld(t.baudokuPersonalListe).filter(Boolean);
   // Wer angehakt ist, aber nicht mehr in der Liste vom PC steht, bleibt sichtbar und lässt sich abwählen.
   da.forEach(function(name){if(liste.indexOf(name)<0)liste.push(name);});
-  let h=_m2BlattKopf('Personal');
+  let h=_m2BlattKopf('Personal')+_m2OffZeile(t);
   if(!liste.length)h+='<p class="m2-leer">Am PC ist noch keine Mitarbeiterliste hinterlegt.</p><p class="m2-hinw">Die Namen trägst du am PC unter Baudoku-Planung ein.</p>';
   else{
     h+='<h3 class="m2-ue">Wer ist dabei?<span>'+liste.filter(function(name){return da.indexOf(name)>=0;}).length+' von '+liste.length+'</span></h3>';
@@ -26574,6 +26795,7 @@ function _m2AufPersonalBlatt(){
 }
 function _m2AufPersonalTipp(name){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const l=_m2AufFeld(t.baudokuPersonal).slice(),i=l.indexOf(name);
   if(i>=0)l.splice(i,1);else l.push(name);
   t.baudokuPersonal=l;
@@ -26583,15 +26805,15 @@ function _m2AufPersonalTipp(name){
 
 // ── Baustelle: Material ──
 function _m2AufMaterialHtml(t){
-  const l=_m2AufMatListe(t);
-  let h=_m2BlattKopf('Material');
+  const l=_m2AufMatListe(t),zu=_m2OffGilt(t);
+  let h=_m2BlattKopf('Material')+_m2OffZeile(t);
   if(l.length){
     h+='<h3 class="m2-ue">Verbraucht<span id="m2AufMatZahl">'+_m2AufMatZahl(t)+'</span></h3>';
     l.forEach(function(m){
       const w=_m2AufMatWert(t,m.name);
       const klein=!m.geplant?'nicht geplant':((m.plan!=null&&m.plan!=='')?('geplant: '+_m2AufZahlWort(m.plan)+' '+m.einheit).trim():'ohne geplante Menge');
       h+='<div class="m2-li m2-mat"><span><b>'+_m2E(m.name)+'</b><small>'+_m2E(klein)+'</small></span>'
-        +'<label><input type="number" inputmode="decimal" min="0" step="any" class="m2-such" value="'+_m2E(w==null?'':String(w))+'" placeholder="0" aria-label="'+_m2E('Verbraucht: '+m.name)+'" oninput="_m2AufMaterialWert(\''+_jsa(m.name)+'\',\''+_jsa(m.einheit)+'\',this.value)" onblur="_m2AufBauFokusWeg()"><span>'+_m2E(m.einheit)+'</span></label></div>';
+        +'<label><input type="number" inputmode="decimal" min="0" step="any" class="m2-such" value="'+_m2E(w==null?'':String(w))+'" placeholder="0" aria-label="'+_m2E('Verbraucht: '+m.name)+'" oninput="_m2AufMaterialWert(\''+_jsa(m.name)+'\',\''+_jsa(m.einheit)+'\',this.value)" onblur="_m2AufBauFokusWeg()"'+(zu?' disabled':'')+'><span>'+_m2E(m.einheit)+'</span></label></div>';
     });
   }else h+='<p class="m2-leer">Vom Büro ist kein Material geplant.</p>';
   h+='<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufMatSuchBlatt()">'+_m2Ic('plus')+'<span>Material dazu</span></button></div>'
@@ -26606,6 +26828,7 @@ function _m2AufMaterialBlatt(){
 // Jeder Tastendruck sichert. Das Blatt bleibt dabei stehen, nur der Zähler zieht nach.
 function _m2AufMaterialWert(name,einheit,wert){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   try{updateBauMaterialVerbrauch(name,String(wert==null?'':wert).trim(),einheit||'');}
   catch(e){console.warn('[M2] Material:',e);toast('Die Zahl ließ sich nicht sichern','error');return;}
   const z=_m2El('m2AufMatZahl');
@@ -26615,12 +26838,14 @@ function _m2AufMaterialWert(name,einheit,wert){
 // Der Strichcode wird fotografiert. Das Feld dafür steht fest in der Seite, nicht im Blatt:
 // so übersteht es, dass das Blatt neu gezeichnet wird, während die Kamera offen ist.
 function _m2AufMaterialCode(){
+  if(_m2OffNein(_m2AufT()))return;
   const f=_m2El('m2AufMatCode');
   if(!f){toast('Der Strichcode lässt sich gerade nicht lesen','error');return;}
   try{f.value='';}catch(e){}
   f.click();
 }
 function _m2AufMatCodeDa(feld){
+  if(_m2OffNein(_m2AufT()))return;
   try{
     const p=processBauEanPhoto(feld);
     if(p&&p.catch)p.catch(function(e){console.warn('[M2] Strichcode:',e);toast('Der Strichcode ließ sich nicht lesen','error');});
@@ -26723,7 +26948,7 @@ function _m2AufMatSuchBlatt(){
   _m2.aufMatQ='';
   _m2.aufMatGruppe='';
   _m2.aufMatGrHtml=null;
-  const h=_m2BlattKopf('Material dazu')
+  const h=_m2BlattKopf('Material dazu')+_m2OffZeile(t)
     +'<label class="m2-fl">Artikel suchen<input type="text" inputmode="search" enterkeyhint="search" class="m2-such" id="m2AufMatSuch" placeholder="zum Beispiel Bitumenbahn" autocomplete="off" oninput="_m2AufMatSuchTipp(this.value)"></label>'
     +'<div id="m2AufMatGr"></div>'
     +'<div class="m2-mtr" id="m2AufMatTreffer"></div>'
@@ -26742,6 +26967,7 @@ function _m2AufMatGruppeWahl(g){
 function _m2AufMatNimm(i){
   const t=_m2AufT(),a=_m2AufFeld(_m2.aufMatGezeigt)[i];
   if(!t||!a)return;
+  if(_m2OffNein(t))return;
   const l=_m2AufFeld(t.materialGeplant);
   if(l.some(function(m){return m&&m.name===a[0];}))toast('Steht schon in der Liste','info');
   else{
@@ -26760,7 +26986,7 @@ function _m2AufMaschinenBlatt(frage){
   const t=_m2AufT();if(!t)return;
   const l=_m2AufFeld(t.baudokuMaschinen);
   _m2.aufMaschFrage=(frage>=0&&l[frage])?frage:-1;
-  let h=_m2BlattKopf('Maschinen');
+  let h=_m2BlattKopf('Maschinen')+_m2OffZeile(t);
   if(!l.length)h+='<p class="m2-leer">Noch keine Maschine eingetragen.</p>';
   l.forEach(function(m,i){
     const name=String((m&&m.name)||''),klein=[m&&m.typ,m&&m.mitarbeiter].filter(Boolean).join(', ');
@@ -26784,6 +27010,7 @@ function _m2AufMaschTaste(ev){
 function _m2AufMaschineDazu(){
   const t=_m2AufT(),f=_m2El('m2AufMaschFeld');
   if(!t||!f)return;
+  if(_m2OffNein(t))return;
   const name=String(f.value||'').trim();
   if(!name){toast('Bitte das Gerät eintragen','info');return;}
   t.baudokuMaschinen=_m2AufFeld(t.baudokuMaschinen).concat([{name:name}]);
@@ -26794,6 +27021,7 @@ function _m2AufMaschineDazu(){
 // Entfernt wird erst nach der Rückfrage im Blatt – und nur, wenn an der Stelle noch dasselbe Gerät steht.
 function _m2AufMaschineWeg(i,name,ja){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const l=_m2AufFeld(t.baudokuMaschinen),m=l[i];
   if(!m||String(m.name||'')!==String(name||'')){
     toast('Die Liste hat sich geändert. Bitte noch einmal antippen.','info',3500);
@@ -26810,7 +27038,7 @@ function _m2AufMaschineWeg(i,name,ja){
 function _m2AufWetterBlatt(){
   const t=_m2AufT();if(!t)return;
   const w=t.wetter||'',d=t.wetterDaten||null;
-  let h=_m2BlattKopf('Wetter')+'<div class="m2-wahl" role="radiogroup" aria-label="Wetter">';
+  let h=_m2BlattKopf('Wetter')+_m2OffZeile(t)+'<div class="m2-wahl" role="radiogroup" aria-label="Wetter">';
   M2_AUF_WETTER.forEach(function(x){
     const an=(w===x[0]);
     h+='<button type="button" role="radio" aria-checked="'+(an?'true':'false')+'" onclick="_m2AufWetterWahl(\''+_jsa(x[0])+'\')">'+_m2Ic(x[1])+'<span>'+x[2]+'</span>'+(an?'<small>'+_m2Ic('ok')+'gewählt</small>':'')+'</button>';
@@ -26822,7 +27050,7 @@ function _m2AufWetterBlatt(){
     h+='<div class="m2-li m2-wd"><span><b>'+_m2E(oben)+'</b><small>'+_m2E(unten)+'</small></span></div>';
   }
   h+='<div class="m2-reihe"><button type="button" class="m2-kn m2-breit" onclick="_m2AufWetterHolen()">'+_m2Ic('wolke')+'<span>'+(d?'Wetter neu abrufen':'Wetter jetzt abrufen')+'</span></button></div>'
-    +'<label class="m2-fl">Ergänzung<textarea class="m2-feld m2-kurz" id="m2AufWetterText" placeholder="zum Beispiel starker Wind, Frost, Nebel" oninput="_m2AufWetterTipp(this.value)" onblur="_m2AufBauFokusWeg()"></textarea></label>'
+    +'<label class="m2-fl">Ergänzung<textarea class="m2-feld m2-kurz" id="m2AufWetterText" placeholder="zum Beispiel starker Wind, Frost, Nebel" oninput="_m2AufWetterTipp(this.value)" onblur="_m2AufBauFokusWeg()"'+(_m2OffGilt(t)?' disabled':'')+'></textarea></label>'
     +'<p class="m2-hinw">Abrufen braucht Empfang und den Standort. Auswahl und Ergänzung sind gleich gesichert.</p>';
   if(_m2AufBauAuf('wetter','Wetter',h)){
     const f=_m2El('m2AufWetterText');
@@ -26832,17 +27060,20 @@ function _m2AufWetterBlatt(){
 // Noch einmal antippen nimmt die Auswahl wieder weg.
 function _m2AufWetterWahl(k){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   t.wetter=(t.wetter===k)?'':k;
   scheduleSave();
   _m2AufWetterBlatt();
 }
 function _m2AufWetterTipp(text){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   t.wetterNotiz=String(text||'');
   scheduleSave();
 }
 // Das Abrufen läuft im bisherigen Programm. Ist das Wetter da, zieht das offene Blatt von selbst nach.
 function _m2AufWetterHolen(){
+  if(_m2OffNein(_m2AufT()))return;
   if(navigator.onLine===false){toast('Ohne Empfang lässt sich das Wetter nicht abrufen. Wähle es oben selbst aus.','info',4500);return;}
   try{
     const p=ladeBauWetter();
@@ -26950,7 +27181,7 @@ function _m2AufKontaktBlatt(i){
   const rollen=M2_AUF_ROLLEN.slice();
   if(!rollen.some(function(r){return r[0]===w.rolle;}))rollen.push([w.rolle,w.rolle]);
   const titel=neu?'Kontakt dazu':'Kontakt ändern';
-  let h=_m2BlattKopf(titel)
+  let h=_m2BlattKopf(titel)+_m2OffZeile(t)
     +'<label class="m2-fl">Rolle<select class="m2-wg" id="m2AufKtRolle" onchange="_m2AufKontaktTipp()">'+rollen.map(function(r){return '<option value="'+_m2E(r[0])+'">'+_m2E(r[1])+'</option>';}).join('')+'</select></label>'
     +'<label class="m2-fl">Name<input type="text" class="m2-such" id="m2AufKtName" oninput="_m2AufKontaktTipp()" autocomplete="off"></label>'
     +'<label class="m2-fl">Ansprechpartner<input type="text" class="m2-such" id="m2AufKtPerson" oninput="_m2AufKontaktTipp()" placeholder="Person bei der Firma" autocomplete="off"></label>'
@@ -26967,6 +27198,7 @@ function _m2AufKontaktBlatt(i){
 function _m2AufKontaktSichern(){
   const t=_m2AufT(),w=_m2AufFelder(M2_AUF_KONTAKT_FELDER);
   if(!t||!w)return;
+  if(_m2OffNein(t))return;
   const i=_m2.aufKontakt;
   if(!(w.rolle==='mieter'||w.rolle==='eigentuemer'))w.lage='';
   if(!w.name&&!w.ansprechpartner&&!w.tel&&!w.email){toast('Bitte zuerst einen Namen oder eine Nummer eintragen','info');return;}
@@ -26989,6 +27221,7 @@ function _m2AufKontaktSichern(){
 // Entfernt wird erst nach der Rückfrage im Blatt – und nur, wenn an der Stelle noch derselbe Kontakt steht.
 function _m2AufKontaktWeg(){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const i=_m2.aufKontakt,l=_m2AufFeld(t.kontakte);
   if(!(i>=0))return;
   if(!l[i]||_m2AufSig(M2_AUF_KONTAKT_FELDER,l[i])!==_m2.aufKontaktSig){_m2AufAnders();_m2AufKontakteBlatt();return;}
@@ -27123,6 +27356,7 @@ function _m2AufTerminSichern(){
     const x={date:w.date,von:w.von,bis:w.bis,beschreibung:w.beschreibung,_pamDirty:true};
     try{x.tid=_ahTidNeu();}catch(e){}
     t.ausserhausTermine.push(x);
+    _m2OffMerken(x);
   }
   forceSave();
   _m2EntwurfMerken(_m2AufTerminName(t,i),'');
@@ -27141,6 +27375,7 @@ function _m2AufTerminWeg(){
   const i=_m2.aufTermin,x=_m2AufFeld(t.ausserhausTermine)[i];
   if(!(i>=0))return;
   if(!x||_m2AufSig(M2_AUF_TERMIN_FELDER,x)!==_m2.aufTerminSig){_m2AufAnders();_m2AufTermineBlatt();return;}
+  if(!x.outlookEventId&&!_m2OffNeu(x)&&_m2OffNein(t))return;
   if(_m2.aufFrage!=='termin'){
     _m2.aufFrage='termin';
     const z=_m2El('m2AufTmWeg');
@@ -27187,6 +27422,7 @@ function _m2AufVorherBlattHtml(t){
     if(da)h+='<div class="m2-reihe"><button type="button" class="m2-kn m2-breit" onclick="_m2Auf(\''+_jsa(o.id)+'\')">'+_m2Ic('dach')+'<span>Zum Haus</span></button></div>';
     return h;
   }
+  h+=_m2OffZeile(t);
   const l=_m2AufFeld(t.dachzugang);
   let n=0,fertig=0;
   l.forEach(function(x){if(x){n++;if(x.done)fertig++;}});
@@ -27208,6 +27444,7 @@ function _m2AufVorherBlatt(){
 }
 function _m2AufVorherHaken(i){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const l=_m2AufFeld(t.dachzugang).slice();
   if(!l[i])return;
   l[i]=Object.assign({},l[i],{done:!l[i].done});
@@ -27234,7 +27471,7 @@ function _m2AufVorherZeileBlatt(i){
   const e=_m2AufEntwurfLesen(_m2AufVorherName(t,_m2.aufVorher),_m2.aufVorherSig);
   if(e){w.haus=String(e.haus||'');w.text=String(e.text||'');}
   const titel=neu?'Zeile dazu':'Zeile ändern';
-  let h=_m2BlattKopf(titel)
+  let h=_m2BlattKopf(titel)+_m2OffZeile(t)
     +'<label class="m2-fl">Haus<input type="text" class="m2-such" id="m2AufVwHaus" oninput="_m2AufVorherTipp()" placeholder="zum Beispiel Haus 3" autocomplete="off"></label>'
     +'<label class="m2-fl">Hinweis<textarea class="m2-feld m2-kurz" id="m2AufVwText" oninput="_m2AufVorherTipp()" placeholder="Wie kommt man aufs Dach? Was muss man vorher wissen?"></textarea></label>'
     +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufVorherZeileSichern()">'+_m2Ic('ok')+'<span>'+(neu?'Zeile sichern':'Änderung sichern')+'</span></button></div>';
@@ -27246,6 +27483,7 @@ function _m2AufVorherZeileBlatt(i){
 function _m2AufVorherZeileSichern(){
   const t=_m2AufT(),w=_m2AufFelder(M2_AUF_VORHER_FELDER);
   if(!t||!w)return;
+  if(_m2OffNein(t))return;
   const i=_m2.aufVorher,l=_m2AufFeld(t.dachzugang).slice();
   // Der Hinweis ist am PC eine Zeile: Zeilenwechsel werden zu Leerzeichen.
   w.text=w.text.replace(/\s+/g,' ');
@@ -27260,6 +27498,7 @@ function _m2AufVorherZeileSichern(){
 }
 function _m2AufVorherWeg(){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const i=_m2.aufVorher,l=_m2AufFeld(t.dachzugang).slice();
   if(!(i>=0))return;
   if(!l[i]||_m2AufVorherSig(l[i])!==_m2.aufVorherSig){_m2AufAnders();_m2AufVorherBlatt();return;}
@@ -27317,7 +27556,7 @@ function _m2AufStammBlatt(){
   const e=_m2AufEntwurfLesen('stamm_'+t.id,_m2AufStammSig(w));
   if(e)felder.forEach(function(f){w[f[0]]=String(e[f[0]]||'');});
   const titel=notiz?'Kostenstelle und Status':'Kostenstelle und Art';
-  let h=_m2BlattKopf(titel)
+  let h=_m2BlattKopf(titel)+_m2OffZeile(t)
     +'<label class="m2-fl">Kostenstelle<input type="text" class="m2-such" id="m2AufStKst" oninput="_m2AufStammTipp()" placeholder="zum Beispiel 260036" autocomplete="off"></label>';
   if(notiz){
     h+='<label class="m2-fl">Status<select class="m2-wg" id="m2AufStStatus" onchange="_m2AufStammTipp()">'+_m2AufWahlHtml(_m2AufStammSpalten(t))+'</select></label>'
@@ -27335,6 +27574,7 @@ function _m2AufStammBlatt(){
 }
 function _m2AufStammSichern(){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   const felder=_m2AufStammFelder(t),w=_m2AufFelder(felder);
   if(!w)return;
   const alt=_m2AufStammWerte(t);
@@ -27437,7 +27677,7 @@ function _m2AufFormNameBlatt(bi){
   _m2.aufFormB=b;
   const alt=String(b.protName||'');
   let std='';try{std=String(_fsStandardTitel(b)||'');}catch(e){std='';}
-  const h=_m2BlattKopf('Formular umbenennen')
+  const h=_m2BlattKopf('Formular umbenennen')+_m2OffZeile(t)
     +'<label class="m2-fl">Name<input type="text" class="m2-such" id="m2AufFormName" oninput="_m2AufFormNameTipp(this.value)" placeholder="'+_m2E(std)+'" autocomplete="off"></label>'
     +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufFormNameSichern()">'+_m2Ic('ok')+'<span>Name sichern</span></button></div>'
     +'<p class="m2-hinw">'+(std?('Bleibt das Feld leer, heißt es wieder „'+_m2E(std)+'“. '):'')+'Der Text bleibt stehen, bis er gesichert ist, auch wenn du dieses Blatt schließt.</p>';
@@ -27456,6 +27696,7 @@ function _m2AufFormNameTipp(wert){
 function _m2AufFormNameSichern(){
   const t=_m2AufT(),f=_m2El('m2AufFormName');
   if(!t||!f)return;
+  if(_m2OffNein(t))return;
   const b=_m2AufFormNoch();
   if(!b)return;
   b.protName=String(f.value||'').replace(/\s+/g,' ').trim();
@@ -27471,6 +27712,7 @@ function _m2AufFormWeg(){
   const b=_m2AufFormNoch();
   if(!b)return;
   const t=_m2AufT(),bi=_m2.aufForm;
+  if(_m2OffNein(t))return;
   let fotos=0;try{fotos=_mobFormWegFotos(b).length;}catch(e){fotos=0;}
   if(!fotos&&_m2.aufFrage!=='form'){
     _m2.aufFrage='form';
@@ -27754,7 +27996,7 @@ function _m2AufLeistZahlen(t,l){
 }
 function _m2AufLeistHtml(t){
   const ls=_m2AufFeld(t.turnusListe).filter(Boolean);
-  let h=_m2BlattKopf('Wiederkehrende Leistungen');
+  let h=_m2BlattKopf('Wiederkehrende Leistungen')+_m2OffZeile(t);
   if(!ls.length)h+='<p class="m2-leer">An diesem Auftrag sind keine wiederkehrenden Leistungen angelegt.</p>';
   ls.forEach(function(l){
     let ampel='gelb',stand='';
@@ -27786,6 +28028,7 @@ function _m2AufLeistBlatt(){
 }
 function _m2AufLeistErledigt(lId){
   const t=_m2AufT();if(!t)return;
+  if(_m2OffNein(t))return;
   if(!_m2AufLeistFinde(t,lId)){_m2AufAnders();_m2AufLeistBlatt();return;}
   try{_tuMobErledigt(t.id,lId);}catch(e){console.warn('[M2] Leistung abhaken:',e);}
   _m2AufLeistBlatt();
@@ -27801,6 +28044,7 @@ function _m2AufLeistVerlauf(lId){
   try{_tuLeistungAnhaenge(t.id,lId);}catch(e){console.warn('[M2] Leistung, Verlauf:',e);}
 }
 function _m2AufLeistZuordnen(){
+  if(_m2OffNein(_m2AufT()))return;
   try{_tuZuordnenOeffnen();}catch(e){console.warn('[M2] Fotos zuordnen:',e);}
 }
 // Die Notiz gehört zum jüngsten Termin der Leistung. Ist sie noch nie abgehakt, liegt die
@@ -27832,7 +28076,7 @@ function _m2AufLeistNotizBlatt(lId){
   try{entwurf=JSON.parse(_m2Entwurf(_m2AufLeistNotizName(t,lId))||'null');}catch(err){entwurf=null;}
   const offen=!!(entwurf&&typeof entwurf==='object'&&String(entwurf.text||'')&&String(entwurf.text)!==w.text);
   if(offen)w.text=String(entwurf.text||'');
-  let h=_m2BlattKopf('Notiz zur Leistung')
+  let h=_m2BlattKopf('Notiz zur Leistung')+_m2OffZeile(t)
     +'<p class="m2-hinw">'+_m2E(l.name||'Leistung')+(e?(', erledigt am '+_m2E(_tuDe(e.datum))):', noch nicht abgehakt')+'</p>'
     +'<label class="m2-fl">Notiz<textarea class="m2-feld m2-kurz" id="m2AufLeistText" oninput="_m2AufLeistNotizTipp()" placeholder="Was ist aufgefallen?"></textarea></label>'
     +'<div class="m2-reihe"><button type="button" class="m2-kn m2-ge m2-breit" onclick="_m2AufLeistNotizSichern()">'+_m2Ic('ok')+'<span>Notiz sichern</span></button>'
@@ -27845,6 +28089,7 @@ function _m2AufLeistNotizBlatt(lId){
 function _m2AufLeistNotizSichern(){
   const t=_m2AufT(),w=_m2AufFelder(M2_AUF_LEIST_FELDER);
   if(!t||!w)return;
+  if(_m2OffNein(t))return;
   const lId=_m2.aufLeist,l=_m2AufLeistFinde(t,lId);
   if(!l){_m2AufAnders();_m2AufLeistBlatt();return;}
   // Hat sich die Leistung inzwischen geändert (am PC, oder sie wurde abgehakt), wird nichts
@@ -28947,6 +29192,7 @@ function _m2MeHauptHtml(){
     +'</div>'
     +'<div class="m2-stand"><span><b>'+_m2E(st.wort)+'</b>'+(st.stand?'<small>'+_m2E(st.stand)+'</small>':'')+'</span>'
     +'<button type="button" class="m2-kn" onclick="_m2MeNeuLaden()">Neu laden</button></div>'
+    +'<p class="m2-hinw">Geht auch so: ganz oben auf der Seite nach unten ziehen und loslassen.</p>'
     +'<h2 class="m2-ue">Unterwegs</h2>'
     +_m2MeZeile('_m2MeGeh(\'tag\')','pin','Mein Tag auf der Karte','',0)
     +_m2MeZeile('_m2MeGeh(\'lose\')','bild','Noch ohne Auftrag','',lose)
@@ -28961,9 +29207,8 @@ function _m2MeHauptHtml(){
 function _m2MeHell(hell){setTheme(hell?'light':'dark');_m2MeZeichnen();}
 function _m2MeSchrift(schritt){setAppZoom(Math.max(80,Math.min(150,_m2AnzeigeWert()+schritt)));_m2MeZeichnen();}
 function _m2MeNeuLaden(){
-  if(navigator.onLine===false){toast('Kein Empfang. Neu laden geht erst wieder mit Netz.','info',4000);return;}
-  const nach=function(){_m2MeZeichnen();};
-  try{const p=refreshData();if(p&&p.then)p.then(nach,nach);}catch(e){console.warn('[M2] Neu laden:',e);}
+  const p=_m2NeuLaden(),nach=function(){_m2MeZeichnen();};
+  if(p)p.then(nach,nach);
 }
 function _m2MeStammblatt(){_m2BlattZu();_openStammblattMob();}
 
@@ -29146,13 +29391,14 @@ function _m2MeLoseZeit(fo){
   const z=String(_fotoZeit(fo)||'');
   return /^\d{4}-\d{2}-\d{2}T/.test(z)?(_m2ZtZeitWort(Date.parse(z))||z):z;
 }
-function _m2MeLoseHtml(){
+// Mit Auftrag: das Blatt „Foto-Eingang“ dort. Ohne: die Seite unter „Mehr“, dort fragt erst der Knopf nach dem Auftrag.
+function _m2MeLoseHtml(t){
   const liste=_m2MeLoseListe();
   _m2.meLoseFotos=liste.map(function(x){return x.fo;});
-  if(!liste.length)return '<div class="m2-leer">Alles ist einem Auftrag zugeordnet.</div>';
+  if(!liste.length)return '<div class="m2-leer">'+(t?'Im Foto-Eingang liegt gerade nichts.':'Alles ist einem Auftrag zugeordnet.')+'</div>';
   const wahl=_m2.meLoseWahl||{},lauf=!!_m2.meLoseLauf;
   const n=_m2MeLoseGewaehlt(liste).length;
-  let h='<div class="m2-hinw">Antippen, was zusammengehört, dann einem Auftrag geben.</div>';
+  let h='<div class="m2-hinw">'+(t?'Antippen, was zu diesem Auftrag gehört.':'Antippen, was zusammengehört, dann einem Auftrag geben.')+'</div>';
   liste.forEach(function(x,i){
     const an=!!wahl[_m2MeLoseKey(x.fo)],zeit=_m2MeLoseZeit(x.fo);
     h+='<button type="button" class="m2-li m2-lf" role="checkbox" aria-checked="'+(an?'true':'false')+'" onclick="_m2MeLoseTipp('+i+')"'+(lauf?' disabled':'')+'>'
@@ -29160,15 +29406,22 @@ function _m2MeLoseHtml(){
       +'<span class="m2-lb"><img data-foto-idx="'+i+'" alt=""></span>'
       +'<span><b>Foto '+(i+1)+'</b>'+(zeit?('<small>'+_m2E(zeit)+'</small>'):'')+'</span></button>';
   });
-  return h+'<div class="m2-lu"><button type="button" class="m2-kn m2-breit m2-voll" onclick="_m2MeLoseBlatt()"'+((!n||lauf)?' disabled':'')+'>'
-    +(lauf?'Wird umgehängt …':(n?(n+' '+(n===1?'Foto':'Fotos')+' einem Auftrag geben'):'Einem Auftrag geben'))+'</button></div>';
+  const zahl=n+' '+(n===1?'Foto':'Fotos');
+  const tun=t?'_m2MeLoseGeben(\''+_jsa(t.id)+'\')':'_m2MeLoseBlatt()';
+  const wort=t?(n?(zahl+' übernehmen'):'Übernehmen'):(n?(zahl+' einem Auftrag geben'):'Einem Auftrag geben');
+  return h+'<div class="m2-lu"><button type="button" class="m2-kn m2-breit m2-voll" onclick="'+tun+'"'+((!n||lauf)?' disabled':'')+'>'
+    +(lauf?'Wird umgehängt …':wort)+'</button></div>';
+}
+function _m2MeLoseNeu(){
+  if(_m2.blatt==='eingang')_m2AufEingangBlatt();
+  if(_m2.seite==='mehr')_m2MeZeichnen();
 }
 function _m2MeLoseTipp(i){
   if(_m2.meLoseLauf)return;
   const k=_m2MeLoseKey((_m2.meLoseFotos||[])[i]);if(!k)return;
   if(!_m2.meLoseWahl)_m2.meLoseWahl={};
   _m2.meLoseWahl[k]=!_m2.meLoseWahl[k];
-  _m2MeZeichnen();
+  _m2MeLoseNeu();
 }
 // Vorschaubilder der Liste. Was schon zu sehen war, bleibt beim Neuzeichnen stehen, der Rest wird geholt.
 function _m2MeLoseBildStand(c){
@@ -29193,7 +29446,7 @@ function _m2MeLoseBilder(c,stand){
     });
   }catch(e){console.warn('[M2] Vorschaubilder:',e);}
   if(da>=fotos.length)return;
-  try{const p=_fotoRasterHydrieren('m2MeInhalt',fotos);if(p&&p.catch)p.catch(function(e){console.warn('[M2] Vorschaubilder:',e);});}catch(e){console.warn('[M2] Vorschaubilder:',e);}
+  try{const p=_fotoRasterHydrieren(c.id||'m2MeInhalt',fotos);if(p&&p.catch)p.catch(function(e){console.warn('[M2] Vorschaubilder:',e);});}catch(e){console.warn('[M2] Vorschaubilder:',e);}
 }
 function _m2MeLoseBlatt(){
   if(_m2.meLoseLauf)return;
@@ -29222,6 +29475,7 @@ function _m2MeLoseZeichnen(){
 function _m2MeLoseGeben(id){
   _m2BlattZu();
   if(_m2.meLoseLauf)return;
+  if(_m2OffNein(null))return;
   const ziel=_m2Finde(id);
   if(!ziel||String(id).indexOf('fe_')===0){toast('Den Auftrag gibt es am Handy nicht mehr.','info',4000);return;}
   const alle=_m2MeLoseGewaehlt(_m2MeLoseListe());
@@ -29243,7 +29497,7 @@ function _m2MeLoseGeben(id){
 }
 function _m2MeLoseOhne(){
   _m2.meLoseLauf=false;
-  if(_m2.seite==='mehr')_m2MeZeichnen();
+  _m2MeLoseNeu();
   toast('Nicht angemeldet. Bitte anmelden und noch einmal versuchen.','error',5000);
 }
 // Auftrag, Sammler und Foto werden jedes Mal frisch gesucht: kommt mittendrin ein neuer Stand
@@ -29294,11 +29548,11 @@ function _m2MeLoseEnde(lauf){
     try{forceSave();}catch(e){console.warn('[M2] Speichern:',e);}
     try{_fotoPendUpdate();}catch(e){console.warn('[M2] Hinweis-Zeile:',e);}
   }
-  if(_m2.seite==='mehr')_m2MeZeichnen();
+  _m2MeLoseNeu();
   const ziel=_m2Finde(lauf.id);
   const name=(ziel&&ziel.title)?('„'+ziel.title+'“'):'dem Auftrag';
   if(lauf.ok&&!lauf.fehl)toast(lauf.ok+' '+(lauf.ok===1?'Foto ist':'Fotos sind')+' jetzt bei '+name+'.','success',4000);
-  else if(lauf.ok)toast(lauf.ok+' von '+(lauf.ok+lauf.fehl)+' Fotos '+(lauf.ok===1?'ist':'sind')+' jetzt bei '+name+'. Der Rest ließ sich nicht umhängen und steht noch hier.','error',7000);
+  else if(lauf.ok)toast(lauf.ok+' von '+(lauf.ok+lauf.fehl)+' Fotos '+(lauf.ok===1?'ist':'sind')+' jetzt bei '+name+'. Der Rest ließ sich nicht umhängen und ist weiter ohne Auftrag.','error',7000);
   else toast((lauf.fehl===1?'Das Foto ließ':'Die Fotos ließen')+' sich nicht umhängen. Es ist nichts verloren.','error',7000);
 }
 
@@ -29621,6 +29875,98 @@ function _m2MeWach(){
   setTimeout(nach,10500);
 }
 
+// ── Neu laden, auch durch Herunterziehen ──
+// Ganz oben auf einer Seite mit einem Finger nach unten ziehen, dann loslassen. Das Blättern wird dabei
+// nicht angehalten: gelesen wird nur der Weg des Fingers, und ein Schild sagt, was beim Loslassen passiert.
+const M2_ZUG_AB=95;
+const M2_ZUG_ROLLEN=['m2Rolle','m2AlRolle','m2ZtRolle','m2MeRolle','m2AufRolle'];
+// Gibt etwas zum Warten zurück, wenn geladen wird, sonst null. Hängt ein Laden im schlechten Netz, geht
+// es nach einer halben Minute wieder von vorn.
+function _m2LaedtNeu(){
+  return !!_m2.neuSeit&&Date.now()-_m2.neuSeit<30000;
+}
+function _m2NeuLaden(){
+  if(_m2LaedtNeu())return null;
+  if(navigator.onLine===false){toast('Kein Empfang. Neu laden geht erst wieder mit Netz.','info',4000);return null;}
+  // Solange Fotos hochgehen, dürfen die Aufträge nicht ausgetauscht werden.
+  let fotos=false;
+  try{fotos=_fotoUploadInFlight>0||_mobRetryUploadsBusy;}catch(e){fotos=false;}
+  if(fotos){toast('Gerade werden Fotos gesichert. Danach geht Neu laden wieder.','info',4000);return null;}
+  let p=null;
+  try{p=refreshData();}catch(e){console.warn('[M2] Neu laden:',e);}
+  if(!p||!p.then)return null;
+  const seit=Date.now(),ende=function(){if(_m2.neuSeit===seit)_m2.neuSeit=0;};
+  _m2.neuSeit=seit;
+  p.then(ende,ende);
+  return p;
+}
+function _m2ZugZeigen(rolle,weg,wort,bild){
+  let e=_m2El('m2Zug');
+  if(!e){
+    e=document.createElement('div');
+    e.id='m2Zug';
+    e.className='m2 m2-zug';
+    e.setAttribute('role','status');
+    document.body.appendChild(e);
+  }
+  const k=rolle.getBoundingClientRect();
+  e.style.left=Math.round(k.left+k.width/2)+'px';
+  e.style.top=Math.round(k.top+Math.min(weg/4,30))+'px';
+  if(_m2.zugWort!==wort){_m2.zugWort=wort;e.innerHTML=_m2Ic(bild)+'<span>'+_m2E(wort)+'</span>';}
+}
+function _m2ZugWeg(){
+  clearTimeout(_m2.zugUhr);
+  const e=_m2El('m2Zug');
+  if(e)e.remove();
+  _m2.zugWort='';
+}
+function _m2ZugLos(rolle){
+  const p=_m2NeuLaden();
+  if(!p){_m2ZugWeg();return;}
+  _m2ZugZeigen(rolle,M2_ZUG_AB,'Wird aktualisiert','uhr');
+  _m2.zugUhr=setTimeout(_m2ZugWeg,30000);
+  p.then(function(gut){
+    _m2ZugWeg();
+    // Zettel und Anrufliste liegen nicht bei den Aufträgen. Auf den Seiten, die sie zeigen, kommen sie mit.
+    if(gut===false||(_m2.seite!=='start'&&_m2.seite!=='zettel'))return;
+    try{const z=_ztlSync();if(z&&z.catch)z.catch(function(e){console.warn('[M2] Zettel:',e);});}catch(e){console.warn('[M2] Zettel:',e);}
+    _m2AnrLaden(true);
+  },_m2ZugWeg);
+}
+function _m2ZugAn(id){
+  const r=_m2El(id);
+  if(!r||!r.addEventListener)return;
+  let an=false,reif=false,x0=0,y0=0;
+  const aus=function(){if(an){an=false;reif=false;_m2ZugWeg();}};
+  r.addEventListener('touchstart',function(e){
+    aus();
+    if(!_m2.bereit||_m2LaedtNeu()||e.touches.length!==1||r.scrollTop>0)return;
+    const z=e.target;
+    // Nicht am Griff zum Verschieben, nicht in Feldern und nicht, solange getippt wird.
+    if(z&&z.closest&&z.closest('.m2-gf,input,textarea,select'))return;
+    const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(String(a.tagName||'')))return;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+    an=true;
+  },{passive:true});
+  r.addEventListener('touchmove',function(e){
+    if(!an)return;
+    if(e.touches.length!==1||r.scrollTop>0){aus();return;}
+    const dx=Math.abs(e.touches[0].clientX-x0),dy=e.touches[0].clientY-y0;
+    if(dx>14&&dx>dy){aus();return;}
+    reif=dy>=M2_ZUG_AB;
+    if(dy>=24)_m2ZugZeigen(r,dy,reif?'Loslassen zum Aktualisieren':'Weiter ziehen zum Aktualisieren',reif?'ok':'runter');
+    else _m2ZugWeg();
+  },{passive:true});
+  r.addEventListener('touchend',function(){
+    if(!an)return;
+    const los=reif;
+    an=false;reif=false;
+    if(los)_m2ZugLos(r);else _m2ZugWeg();
+  },{passive:true});
+  r.addEventListener('touchcancel',aus,{passive:true});
+}
+
 // ── Einhängen in die vorhandenen Funktionen ──
 // Die alten Funktionen bleiben Zeichen für Zeichen, wie sie sind. Hier bekommt jede
 // einen Nachlauf: erst läuft das Alte, dann zieht die neue Oberfläche nach. Ein Fehler
@@ -29756,6 +30102,7 @@ function _m2Init(){
         ['m2Fuss','m2Hinweis','m2AufLeiste'].forEach(function(id){const e=_m2El(id);if(e)ro.observe(e);});
       }
     }catch(e){console.warn('[M2] Maße:',e);}
+    M2_ZUG_ROLLEN.forEach(_m2ZugAn);
     window.addEventListener('resize',_m2Groesse);
     window.addEventListener('online',_m2Bald);
     window.addEventListener('offline',_m2Bald);
@@ -31009,6 +31356,7 @@ function _lbNavFoto(dir){
   if(c&&c.classList.contains('active'))return; // beim Malen nicht blättern
   let ni=_lbFotoIdx+dir;
   if(ni<0)ni=t.fotos.length-1;else if(ni>=t.fotos.length)ni=0;
+  _lbRichtung=dir<0?-1:1;
   openFotoFullscreen(ni);
 }
 (function(){
