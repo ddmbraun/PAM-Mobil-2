@@ -5551,7 +5551,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v617';
+const MOB_VERSION='v618';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -6469,7 +6469,44 @@ function _mobSnapAusStand(stand){
 let _mobZeigenId=null;
 // Eine nur leer angelegte Liste zählt nicht als Neues.
 function _mobZeigenMerken(id,ziel,lt){if(Object.keys(Object.assign({},lt,ziel)).some(function(k){return k.charAt(0)!=='_'&&!_mobFeldGleich(ziel[k],lt[k]);}))_mobZeigenId=id;}
+// Hat der PC einen Auftrag in ein Board geschoben, das am Handy ausgeblendet ist, wird das hier Geänderte DORT eingerechnet.
+// Die Kennung bleibt gemerkt: Bis die Seite zu ist, muss gerade Getipptes und ein noch ladendes Foto seinen Auftrag finden.
+let _mobWegIds=new Set();
+function _mobTopfMit(id,sichtbar,verborgen){
+  const hat=function(topf){return Object.keys(topf||{}).some(function(bn){return Array.isArray(topf[bn])&&topf[bn].some(function(t){return t&&t.id===id;});});};
+  if(hat(sichtbar)||!hat(verborgen)){_mobWegIds.delete(id);return sichtbar;}
+  _mobWegIds.add(id);
+  return verborgen;
+}
+function _mobWegListe(){
+  const l=[];
+  if(_mobWegIds.size)Object.keys(hiddenBoards||{}).forEach(function(bn){(Array.isArray(hiddenBoards[bn])?hiddenBoards[bn]:[]).forEach(function(t){if(t&&_mobWegIds.has(t.id))l.push(t);});});
+  return l;
+}
+function _mobWegKarte(id){return (id&&_mobWegIds.has(id))?(_mobWegListe().find(function(t){return t.id===id;})||null):null;}
+// Liegt ein Fenster über der Seite (Formular, Dachplan, Skizze, Vollbild), oder steht Ungesichertes in einem Eingabefeld?
+function _mobSeiteBelegt(){
+  try{
+    if(['newNotizInput','mNewCkInput','bauNotizQuick','schnellNotizQuick','mtbNotizInput','bauMaschInput'].some(function(f){const e=document.getElementById(f);return !!(e&&String(e.value||'').trim());}))return true;
+    if(typeof document.elementFromPoint!=='function')return false;
+    return [0.3,0.5].some(function(h){const e=document.elementFromPoint(window.innerWidth/2,window.innerHeight*h);return !!(e&&e!==document.body&&e!==document.documentElement&&e.closest&&!e.closest('.screen'));});
+  }catch(e){return false;}
+}
+// Die offene Seite schließen, sobald alles gespeichert ist und niemand mehr etwas eingibt.
+function _mobWegSchliessen(){
+  if(!currentTaskId||!_mobWegKarte(currentTaskId))return false;
+  if(dirty||_fotoUploadInFlight>0||document.visibilityState==='hidden')return false;
+  const ae=document.activeElement;
+  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return false;
+  if(_mobSeiteBelegt())return false;
+  if(!boards[currentBoard]){currentBoard=_mobDefaultBoard();currentStatus=_mobSpalteFuer(currentBoard);}
+  const zu=closeDetail();
+  if(zu&&zu.catch)zu.catch(function(e){console.warn('[Abgleich] Seite schließen:',e);});
+  toast('Der Auftrag liegt jetzt in einem Board, das am Handy ausgeblendet ist. Deine Änderung ist gespeichert.','info',8000);
+  return true;
+}
 function _mobNachAbgleichZeigen(){
+  if(typeof _mobWegSchliessen==='function'&&_mobWegSchliessen())return false;
   if(!_mobZeigenId)return false;
   if(_mobZeigenId!==currentTaskId){_mobZeigenId=null;return false;}
   if(dirty||_fotoUploadInFlight>0||document.visibilityState==='hidden')return false;
@@ -9257,6 +9294,7 @@ function _applyMobileFilter(data){
   }
   if(_m)console.info('[PTPm] boardTypes ergänzt ('+_m+' Boards):',boardTypes);}
   boards={};hiddenBoards={};_mobileFilteredOut={};
+  if(typeof _mobWegIds!=='undefined')_mobWegIds.clear();
   const hasWhitelist=mobileWhitelist.length>0;
   for(const[k,v]of Object.entries(data)){
     if(k.startsWith('_'))continue;
@@ -9791,16 +9829,18 @@ async function saveFile(){
             // Lokale Änderung der gerade offenen Task in die sichtbaren Remote-Boards mergen – und ebenso jede andere hier geänderte.
             // In der Schleife heißt der jeweilige Auftrag wieder _savingTaskId; _offeneId bleibt der wirklich offene.
             const _offeneId=_savingTaskId;
-            const _hierGeaendert=(typeof _mobHierGeaendert==='function')?_mobHierGeaendert([boards,_mobileFilteredOut],_offeneId):[_offeneId];
+            const _hierGeaendert=(typeof _mobHierGeaendert==='function')?_mobHierGeaendert([boards,_mobileFilteredOut].concat(typeof _mobWegListe==='function'?[{weg:_mobWegListe()}]:[]),_offeneId):[_offeneId];
             for(const _savingTaskId of _hierGeaendert){
             if(_savingTaskId){
               const localTask=findTaskById(_savingTaskId);
               if(localTask){
                 let placed=false;
-                for(const bn of Object.keys(remoteVisible)){
-                  const idx=remoteVisible[bn].findIndex(t=>t&&t.id===_savingTaskId);
+                // Liegt er drüben in einem hier ausgeblendeten Board, wird er dort zusammengeführt – sonst stünde er danach zweimal da.
+                const _topf=(typeof _mobTopfMit==='function')?_mobTopfMit(_savingTaskId,remoteVisible,remoteHidden):remoteVisible;
+                for(const bn of Object.keys(_topf)){
+                  const idx=_topf[bn].findIndex(t=>t&&t.id===_savingTaskId);
                   if(idx>=0){
-                    const rt=remoteVisible[bn][idx];
+                    const rt=_topf[bn][idx];
                     // Scalars: localTask gewinnt – ABER nicht wenn localTask leer ist und Remote etwas hat
                     const mergedTask={...rt,...localTask};
                     const scalarFields=['ausführungsdatum','due','title','desc','adresse','hausverwaltung','schadensbild','owner','status','ampel','source','gdrive','nas','tags','aktivitaet','ausfuehrungstermin','createdAt','objektId','objektName']; // Fix: tags, aktivitaet, ausfuehrungstermin ergänzt · v150: createdAt
@@ -9867,12 +9907,13 @@ async function saveFile(){
                     // Zum Schluss Feld für Feld: was hier nicht geändert wurde, gilt so, wie es drüben steht.
                     if(typeof _mobKarteDrei==='function')_mobKarteDrei(_savingTaskId,rt,localTask,mergedTask,_pcOnly);
                     if(typeof _mobZeigenMerken==='function'&&typeof _offeneId!=='undefined'&&_savingTaskId===_offeneId)_mobZeigenMerken(_savingTaskId,mergedTask,localTask);
-                    remoteVisible[bn][idx]=mergedTask;
+                    _topf[bn][idx]=mergedTask;
                     placed=true;break;
                   }
                 }
                 if(!placed){
-                  const target=currentBoard&&remoteVisible[currentBoard]?currentBoard:Object.keys(remoteVisible)[0];
+                  const _eigenes=(typeof findBoardByTaskId==='function')?findBoardByTaskId(_savingTaskId):null; // sein eigenes Board, nicht das gerade angezeigte
+                  const target=(_eigenes&&remoteVisible[_eigenes])?_eigenes:(currentBoard&&remoteVisible[currentBoard]?currentBoard:Object.keys(remoteVisible)[0]);
                   // Nur der offene Auftrag kommt zurück, wenn es ihn drüben nicht mehr gibt.
                   if(target&&(typeof _offeneId==='undefined'||_savingTaskId===_offeneId)){if(!remoteVisible[target])remoteVisible[target]=[];remoteVisible[target].push(localTask);}
                 }
@@ -9890,6 +9931,9 @@ async function saveFile(){
             // (Der offene Task selbst wurde oben bereits in remoteVisible gemerged.)
             {
               const merged={};
+              // Was es drüben schon irgendwo gibt – auch in einem anderen oder hier ausgeblendeten Board –, ist hier nicht mehr neu.
+              const _drueben=new Set();
+              for(const _g of [remoteVisible,remoteHidden])for(const _v of Object.values(_g))for(const _t of _v)if(_t&&_t.id)_drueben.add(_t.id);
               for(const bn of Object.keys(remoteVisible)){
                 const localArr=boards[bn]||[];
                 const remoteArr=remoteVisible[bn]||[];
@@ -9901,7 +9945,7 @@ async function saveFile(){
                 // Dadurch werden auf dem Desktop gelöschte Tasks nicht wieder hinzugefügt.
                 for(const lt of localArr){
                   if(!lt||!lt.id)continue;
-                  if(!remoteIds.has(lt.id)&&!_remoteSeenIds.has(lt.id)){
+                  if(!remoteIds.has(lt.id)&&!_drueben.has(lt.id)&&!_remoteSeenIds.has(lt.id)){
                     mergedArr.push(lt);
                   } else if(remoteIds.has(lt.id)&&_qaInFlightIds.has(lt.id)){
                     // v74: gerade angelegte Foto-Schnellnotiz – frische Foto-/Ordner-Daten bewahren,
@@ -9922,6 +9966,9 @@ async function saveFile(){
               for(const bn of Object.keys(boards||{})){
                 if(!merged[bn]&&!_remoteSeenBoards.has(bn))merged[bn]=(boards[bn]||[]).slice();
               }
+              // Der geladene Stand enthält auch die Aufträge aus hier nicht gezeigten Spalten. Die alten Fassungen dürfen beim Hochladen
+              // nicht mehr dazukommen: am PC Verschobenes stünde sonst doppelt da, dort Gelöschtes käme zurück.
+              _mobileFilteredOut={};
               boards=merged;
               // v198: auch nach dem Zusammenführen – der Poll bringt fremde Objekte mit.
               try{_tuHerkunftReparieren();}catch(e){console.warn('[TU] Reparatur (Poll):',e);}
@@ -11678,7 +11725,7 @@ function _mobSpaltenBoard(id){
   }catch(e){}
   return null;
 }
-function findTaskById(id){for(const k of Object.keys(boards)){const f=(boards[k]||[]).find(t=>t.id===id);if(f)return f;}const _sp=(typeof _mobSpaltenKarte==='function')?_mobSpaltenKarte(id):null;if(_sp)return _sp;console.warn('Task nicht gefunden:',id);return null;} // Spalten-Karten 06.11.2026: danach Spalten-Karten (typeof: Prüfsuiten schneiden die Funktion einzeln aus)
+function findTaskById(id){for(const k of Object.keys(boards)){const f=(boards[k]||[]).find(t=>t.id===id);if(f)return f;}const _sp=(typeof _mobSpaltenKarte==='function')?_mobSpaltenKarte(id):null;if(_sp)return _sp;const _weg=(typeof _mobWegKarte==='function')?_mobWegKarte(id):null;if(_weg)return _weg;console.warn('Task nicht gefunden:',id);return null;} // Spalten-Karten 06.11.2026: danach Spalten-Karten (typeof: Prüfsuiten schneiden die Funktion einzeln aus)
 function findBoardByTaskId(id){for(const k of Object.keys(boards)){if((boards[k]||[]).some(t=>t.id===id))return k;}return (typeof _mobSpaltenBoard==='function')?_mobSpaltenBoard(id):null;} // Spalten-Karten 06.11.2026: Board einer Spalten-Karte (gleicher Schlüssel)
 // Deep-Link aus Outlook: wartet bis die (freigegebenen) Boards geladen sind, öffnet dann den Task
 function _pamTryOpenPendingTaskMobile(){
@@ -21985,7 +22032,7 @@ async function _skizzeSave(){
   const canvas=document.getElementById('skizzeCanvas');
   const dataUrl=canvas.toDataURL('image/jpeg',0.85);
   const bn=findBoardByTaskId(_skizzeEditingTaskId);
-  if(!bn){toast('Task nicht gefunden','error');return;}
+  if(!bn&&!(typeof _mobWegKarte==='function'&&_mobWegKarte(_skizzeEditingTaskId))){toast('Task nicht gefunden','error');return;}
   const t=(boards[bn]||[]).find(x=>x.id===_skizzeEditingTaskId)||findTaskById(_skizzeEditingTaskId); // Spalten-Karten 06.11.2026: auch Spalten-Karte
   if(!t){toast('Task nicht gefunden','error');return;}
   if(!t.skizzen)t.skizzen=[];
@@ -24623,6 +24670,7 @@ function _m2Finde(id){
       if(x){f=x;return true;}
       return false;
     });
+    if(!f&&typeof _mobWegKarte==='function')f=_mobWegKarte(id);
   }catch(e){f=null;}
   return f;
 }
