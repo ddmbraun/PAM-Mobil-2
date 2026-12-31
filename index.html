@@ -5572,7 +5572,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v623';
+const MOB_VERSION='v624';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -25234,12 +25234,13 @@ function _m2StMonat(){
 // Dieselbe Einteilung wie bei „Heute“ am PC: jeder Auftrag steht nur in einem der ersten drei
 // Kästchen. Überfällig geht vor, dann die Ausführung, dann alles andere, was heute fällig ist.
 // Mail-Boards zählen dort nicht mit. „In Ausführung“ steht für sich und geht über alle Boards.
+// „Mein Tagesablauf“ trägt den Haken nur, damit „Mein Tag“ und die Uhr ihn finden, und steht darum nicht mit darin (wie am PC).
 function _m2StGruppen(){
   const heute=_m2TagIso(0),g={ueb:[],heu:[],ausf:[],ina:[]};
   const typ=function(bn){try{return boardTypes[bn]||'';}catch(e){return '';}};
   _m2Alle().forEach(function(x){
     const t=x.t;
-    if(t.inAusfuehrung===true||t.inAusfuehrung==='true')g.ina.push(x);
+    if((t.inAusfuehrung===true||t.inAusfuehrung==='true')&&!(typ(x.board)==='notiz'&&/tagesablauf/i.test(String(t.title||''))))g.ina.push(x);
     if(typ(x.board)==='email')return;
     if(_m2Ueberf(t))g.ueb.push(x);
     else if(_m2StAusfuehrung(t,heute))g.ausf.push(x);
