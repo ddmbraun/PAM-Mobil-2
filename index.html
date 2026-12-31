@@ -5572,7 +5572,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v624';
+const MOB_VERSION='v625';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -12441,8 +12441,8 @@ function _anrufListeBerichtigt(t,out){
 /* Frank 02.10.2026: „einen erreicht, den anderen nicht – wie sage ich, welchen? … nachweisen, dass ich ihn fünfmal angerufen
    habe.“ Nur Gedächtnisstütze, kein rechtssicherer Nachweis.
    ⛔ Die Wahrheit steht in der BAUTAGEBUCH-ZEILE (t.notizVerlauf), kein eigenes Kartenfeld – dieselbe Zeilenform wie am PC:
-      „📞 Anruf · Name · Nummer · Gerät · Ergebnis[ · Notiz]“. Dazu kommt vom PC die Rückruf-Zeile „↩ Rückruf · Name · Nummer ·
-      Ergebnis[ · Notiz]“ (_rueckrufLesen) – das Handy liest und zeigt sie, schreibt sie aber nicht. Der PC liest sie mit _pamAnrufErgLesen und filtert sie
+      „📞 Anruf · Name · Nummer · Gerät · Ergebnis[ · Notiz]“. Dazu kommt die Rückruf-Zeile „↩ Rückruf · Name · Nummer ·
+      Ergebnis[ · Notiz]“ (_rueckrufLesen), vom PC oder von der Seite „Anrufe“ hier (_m2AnrRueckText). Der PC liest sie mit _pamAnrufErgLesen und filtert sie
       im Bautagebuch auf „📞 Anrufe“. Die Zeile beginnt NICHT mit „✓ “ (am PC Systemzeile). notizVerlauf wird beim Speichern
       schon nach ts|text vereinigt (saveFile), eine neue Zeile kommt also sicher am PC an.
    ⛔ Gerät = von der letzten Wahl dieser Nummer an der Karte (von:'Handy'/'PC'), sonst „–“.
@@ -12471,8 +12471,8 @@ function _anrufErgLesen(text){
   if(!e)return null;
   return {name:p[0],nr:p[1],geraet:p[2],erg:e,notiz:p.slice(4).join(' · ')};
 }
-// Rückruf-Zeile vom PC: „↩ Rückruf · Name · Nummer · Ergebnis[ · Notiz]“ – kein Gerät, kein Zusatz in der Notiz. Gelesen kommt dasselbe
-// heraus wie bei einem eigenen Anruf, dazu rueck:true. Wortgleich zum PC (_pamRueckrufLesen). Das Handy schreibt solche Zeilen nicht.
+// Rückruf-Zeile: „↩ Rückruf · Name · Nummer · Ergebnis[ · Notiz]“ – kein Gerät, kein Zusatz in der Notiz. Gelesen kommt dasselbe
+// heraus wie bei einem eigenen Anruf, dazu rueck:true. Wortgleich zum PC (_pamRueckrufLesen). Geschrieben wird sie hier nur von _m2AnrRueckText.
 // ⛔ Keine Regex-Literale: die Prüfsuiten schneiden mit einem Zeichenketten-Zähler aus.
 const _RUECKRUF_PRAEFIX='↩ Rückruf · ';
 function _rueckrufLesen(text){
@@ -29461,7 +29461,8 @@ function _m2ZtZiehStart(ev,id){
 // Dritter Teil der Zettel-Seite. Gelesen wird, was der vorhandene Anruf-Teil kennt: die Sammlung
 // vom Tischtelefon, der Haken „Anruf“ vom PC und die vermerkten Wahlen. Geschrieben wird nur,
 // was das Handy schon immer schreiben durfte: der Vermerk einer Wahl und das Ergebnis eines
-// Anrufs im Bautagebuch. Den Haken nimmt weiter nur der PC weg.
+// Anrufs im Bautagebuch, dazu ein Rückruf in derselben Zeilenform wie am PC. Den Haken nimmt
+// weiter nur der PC weg.
 const M2_ANR_ERG=[
   {k:'termin',wort:'Termin vereinbart'},
   {k:'rueck',wort:'Erreicht, kein Termin'},
@@ -29788,7 +29789,7 @@ function _m2AnrBlatt(id,nr,wahlTs){
   if(t&&nr){
     let offene=[];
     try{offene=_anrufErgOffeneWahlen(t,nr)||[];}catch(e){offene=[];}
-    h+='<h3 class="m2-ue">Wie war der Anruf?</h3>';
+    h+='<h3 class="m2-ue">Wie war der Anruf?</h3><div id="m2AnrRueckTeil">'+_m2AnrRueckHtml(null)+'</div><div id="m2AnrWahlTeil">';
     if(offene.length){
       const vor=(wahlTs&&offene.some(function(w){return String(w.ts)===String(wahlTs);}))?String(wahlTs):String(offene[0].ts);
       h+='<label class="m2-fl">Welcher Anruf?<select class="m2-wg" id="m2AnrWahl">';
@@ -29800,6 +29801,7 @@ function _m2AnrBlatt(id,nr,wahlTs){
     }else{
       h+='<p class="m2-hinw">Keine vermerkte Wahl ist offen. Eingetragen wird die Zeit von jetzt.</p>';
     }
+    h+='</div>';
     h+='<label class="m2-fl">Notiz dazu, wenn du willst<input type="text" class="m2-such" id="m2AnrNotiz" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key===\'Enter\')this.blur()"></label>'
       +'<div class="m2-reihe">';
     M2_ANR_ERG.forEach(function(e){
@@ -29833,33 +29835,93 @@ function _m2AnrBlatt(id,nr,wahlTs){
   if(von==='anrgew')h+='<button type="button" class="m2-kn m2-breit m2-af" onclick="_m2AnrGewBlatt()">Zurück zu „Von mir gewählt“</button>';
   _m2BlattAuf('anruf',name||'Anruf',h);
   _m2.anrVon=von;
-  _m2.anrBlatt={id:id,nr:nr,name:name,rolle:rolle};
+  _m2.anrBlatt={id:id,nr:nr,name:name,rolle:rolle,rueck:null};
 }
 // Nach dem Tipp auf den Hörer hat der vorhandene Horcher die Wahl schon vermerkt. Kurz danach
-// zeigt die Seite den neuen Stand; eine angefangene Notiz bleibt stehen.
+// zeigt die Seite den neuen Stand; eine angefangene Notiz und der Schalter bleiben stehen.
 function _m2AnrGewaehlt(){
   setTimeout(function(){
     const b=_m2.anrBlatt;
     if(_m2.blatt==='anruf'&&b){
       const f=_m2El('m2AnrNotiz');
       const notiz=f?String(f.value||''):'';
+      const rueck=_m2AnrRueckFelder(b);
       _m2AnrBlatt(b.id,b.nr,'');
+      if(rueck)_m2AnrRueckZeigen(rueck);
       const g=_m2El('m2AnrNotiz');
       if(g)g.value=notiz;
     }
     _m2ZtZeichnen();
   },500);
 }
+// ── Anrufe: „Hat mich zurückgerufen“ ──
+// Der Schalter gilt nur für dieses Blatt. Eingeschaltet stehen Tag und Uhrzeit da, vorbelegt mit
+// jetzt; welche Wahl gemeint ist, spielt dann keine Rolle, ein Rückruf hat seine eigene Uhrzeit.
+// b.rueck = null oder {tag,uhr,vorTag,vorUhr}; vor… ist die Vorbelegung.
+function _m2AnrRueckHtml(r){
+  let h=_m2MeSchalter('_m2AnrRueckUm()',!!r,'Hat mich zurückgerufen',r?'Ja, eingetragen wird ein Rückruf':'Nein, ich habe angerufen');
+  if(r)h+='<div class="m2-reihe"><label class="m2-fl">Tag<input type="date" class="m2-such" id="m2AnrRueckTag" value="'+escAttr(r.tag)+'"></label>'
+    +'<label class="m2-fl">Uhrzeit<input type="time" class="m2-such" id="m2AnrRueckUhr" value="'+escAttr(r.uhr)+'"></label></div>'
+    +'<p class="m2-hinw">Steht auf jetzt. Nur ändern, wenn der Rückruf früher war.</p>';
+  return h;
+}
+function _m2AnrRueckZeigen(r){
+  const b=_m2.anrBlatt,teil=_m2El('m2AnrRueckTeil'),wahl=_m2El('m2AnrWahlTeil');
+  if(_m2.blatt!=='anruf'||!b||!teil)return;
+  b.rueck=r;
+  teil.innerHTML=_m2AnrRueckHtml(r);
+  if(wahl)wahl.style.display=r?'none':'';
+}
+function _m2AnrRueckUm(){
+  const b=_m2.anrBlatt;
+  if(_m2.blatt!=='anruf'||!b)return;
+  const d=new Date(),tag=_m2Iso(d),uhr=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  _m2AnrRueckZeigen(b.rueck?null:{tag:tag,uhr:uhr,vorTag:tag,vorUhr:uhr});
+}
+// Was gerade in den beiden Feldern steht, oder null, wenn der Schalter aus ist.
+function _m2AnrRueckFelder(b){
+  if(!b||!b.rueck)return null;
+  const a=_m2El('m2AnrRueckTag'),u=_m2El('m2AnrRueckUhr');
+  return {tag:a?String(a.value||''):b.rueck.tag,uhr:u?String(u.value||''):b.rueck.uhr,vorTag:b.rueck.vorTag,vorUhr:b.rueck.vorUhr};
+}
+function _m2AnrMinute(d){return d?Math.floor(d.getTime()/60000):-1;}
+// Uhrzeit des Rückrufs: unberührte Felder heißen jetzt. Zurück kommt {ts,nr} oder {fehler}.
+// Der PC stellt einen Rückruf unter die letzte Wahl davor und vergleicht dabei die Schreibweise
+// der Nummer. Deshalb gilt die Schreibweise dieser Wahl, und in derselben Minute steht der
+// Rückruf eine Sekunde nach ihr.
+function _m2AnrRueckZeit(t,nr,f){
+  const jetzt=(f.tag===f.vorTag&&f.uhr===f.vorUhr);
+  const d=jetzt?new Date():_wahlHandZeit(f.tag,f.uhr);
+  if(!d)return {fehler:'Bitte Tag und Uhrzeit des Rückrufs eintragen'};
+  if(d.getTime()>Date.now()+60000)return {fehler:'Diese Uhrzeit liegt in der Zukunft'};
+  const k=_tischNorm(nr),minute=_m2AnrMinute(d);
+  const zeilen=_anrufErgListe(t,'').filter(function(r){return _tischNorm(r.nr)===k;});
+  if(zeilen.some(function(r){return _anrufRueckTeile(r.notiz,r.rueck).rueck&&_m2AnrMinute(_mtbParseTs(r.ts))===minute;}))return {fehler:'Zu dieser Minute ist bei dieser Nummer schon ein Rückruf eingetragen'};
+  let ms=d.getTime();
+  const wahlen=_wahlenListe(t).filter(function(w){return _tischNorm(w.nr)===k;});
+  wahlen.forEach(function(w){const m=Date.parse(w.ts);if(_m2AnrMinute(new Date(m))===minute&&m>=ms)ms=m+1000;});
+  while(zeilen.some(function(r){return Date.parse(r.ts)===ms;}))ms+=1000;
+  const w=wahlen.find(function(x){return Date.parse(x.ts)<ms;});
+  return {ts:new Date(ms).toISOString(),nr:w?String(w.nr):String(nr)};
+}
+// Zeichen für Zeichen wie am PC (_pamRueckrufText).
+function _m2AnrRueckText(name,nr,ergZ,notiz){
+  const teile=[_anrufErgSauber(name)||'–',_anrufErgSauber(nr),ergZ];
+  const n=_anrufErgSauber(notiz);
+  if(n)teile.push(n);
+  return _RUECKRUF_PRAEFIX+teile.join(' · ');
+}
 // Schreibt die Zeile ins Bautagebuch des Auftrags, Zeichen für Zeichen in der Form, die der
-// PC liest. Die Uhrzeit ist die der gewählten Wahl; ohne Wahl gilt jetzt.
-function _m2AnrEintragen(id,nr,name,rolle,k,notiz,wahlTs){
+// PC liest. Die Uhrzeit ist die der gewählten Wahl; ohne Wahl gilt jetzt. Mit rueckTs wird es
+// eine Rückruf-Zeile mit dieser Uhrzeit.
+function _m2AnrEintragen(id,nr,name,rolle,k,notiz,wahlTs,rueckTs){
   try{
     const t=_wahlKarte(id);
     const e=_ANRUF_ERG.find(function(x){return x.k===k;});
     if(!t||!e||!String(nr||'').trim())return false;
     const wer=[name,rolle].filter(function(x){return !!x;}).join(' (')+((rolle&&name)?')':'');
-    const ts=wahlTs?String(wahlTs):'';
-    const text=_anrufErgText(wer||name,nr,_anrufErgGeraet(t,nr,ts),e.z,notiz);
+    const ts=rueckTs?String(rueckTs):(wahlTs?String(wahlTs):'');
+    const text=rueckTs?_m2AnrRueckText(wer||name,nr,e.z,notiz):_anrufErgText(wer||name,nr,_anrufErgGeraet(t,nr,ts),e.z,notiz);
     if(!Array.isArray(t.notizVerlauf))t.notizVerlauf=[];
     t.notizVerlauf.push({ts:ts||new Date().toISOString(),text:text});
     scheduleSave();
@@ -29870,7 +29932,13 @@ function _m2AnrErgebnis(k){
   const b=_m2.anrBlatt;
   if(_m2.blatt!=='anruf'||!b||!b.id||!b.nr)return;
   const f=_m2El('m2AnrNotiz'),w=_m2El('m2AnrWahl');
-  if(!_m2AnrEintragen(b.id,b.nr,b.name,b.rolle,k,f?String(f.value||''):'',w?String(w.value||''):'')){
+  const r=_m2AnrRueckFelder(b);
+  let z={ts:'',nr:b.nr};
+  if(r){
+    z=_m2AnrRueckZeit(_wahlKarte(b.id),b.nr,r);
+    if(z.fehler){toast(z.fehler,'info',4200);return;}
+  }
+  if(!_m2AnrEintragen(b.id,z.nr,b.name,b.rolle,k,f?String(f.value||''):'',(w&&!r)?String(w.value||''):'',z.ts)){
     toast('Das Ergebnis ließ sich nicht eintragen','info',3600);
     return;
   }
@@ -29879,7 +29947,7 @@ function _m2AnrErgebnis(k){
   if(von==='anrgew')_m2AnrGewBlatt();
   if(von==='anrtisch')_m2AnrTischBlatt();
   _m2ZtZeichnen();
-  toast('Im Bautagebuch eingetragen: '+_m2AnrErgWort(k),'success',2600);
+  toast((r?'Rückruf im Bautagebuch eingetragen: ':'Im Bautagebuch eingetragen: ')+_m2AnrErgWort(k),'success',2600);
 }
 function _m2AnrAnsehen(id){
   _m2BlattZu();
