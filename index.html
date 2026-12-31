@@ -5572,7 +5572,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v622';
+const MOB_VERSION='v623';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -5799,8 +5799,9 @@ async function _restoreMobileBackupIfDirty(){
         }
         const before=(lt.notizVerlauf||[]).length+(lt.zeitEntries||[]).length+(lt.ausserhausTermine||[]).length;
         lt.notizVerlauf=_mergeListByKey(lt.notizVerlauf,bt.notizVerlauf,n=>((n.ts||'')+'|'+(n.text||'')));
+        const _zeitVorher=lt.zeitEntries;
         lt.zeitEntries=_zeitZeilenMerge(lt.zeitEntries,bt.zeitEntries); // v280: Standort geht nicht verloren
-        if(typeof _zeitGeloeschtMerge==='function'&&(Array.isArray(lt.zeitGeloescht)||Array.isArray(bt.zeitGeloescht))){lt.zeitGeloescht=_zeitGeloeschtMerge(lt.zeitGeloescht,bt.zeitGeloescht);lt.zeitEntries=_zeitOhneGeloeschte(lt.zeitEntries,lt.zeitGeloescht);} // v289: Löschvermerke
+        if(typeof _zeitGeloeschtMerge==='function'&&(Array.isArray(lt.zeitGeloescht)||Array.isArray(bt.zeitGeloescht))){lt.zeitGeloescht=_zeitGeloeschtMerge(lt.zeitGeloescht,bt.zeitGeloescht);lt.zeitEntries=_zeitOhneGeloeschte(lt.zeitEntries,lt.zeitGeloescht);if(typeof _zeitGerettet==='function')lt.zeitEntries=_zeitGerettet(lt.zeitEntries,_zeitVorher,bt.zeitEntries,lt.zeitGeloescht);} // v289: Löschvermerke
         // v379: nach fester Kennung vereinigen (die ungespeicherte Fassung der Sicherung gilt beim selben Termin) – vorher nach Tag|Von|Bis|Text
         lt.ausserhausTermine=(typeof _ahVereinigen==='function')?_ahVereinigen(lt.ausserhausTermine,bt.ausserhausTermine):_mergeListByKey(lt.ausserhausTermine,bt.ausserhausTermine,e=>((e.date||'')+'|'+(e.von||'')+'|'+(e.bis||'')+'|'+(e.beschreibung||'')));
         if(typeof _ahGeloeschtMerge==='function'&&(Array.isArray(lt.ausserhausGeloescht)||Array.isArray(bt.ausserhausGeloescht)))lt.ausserhausGeloescht=_ahGeloeschtMerge(lt.ausserhausGeloescht,bt.ausserhausGeloescht); // v379
@@ -10008,7 +10009,7 @@ async function saveFile(){
                     if(typeof _pbGeloeschtMerge==='function'&&(Array.isArray(localTask.pruefberichteGeloescht)||Array.isArray(rt.pruefberichteGeloescht))){mergedTask.pruefberichteGeloescht=_pbGeloeschtMerge(rt.pruefberichteGeloescht,localTask.pruefberichteGeloescht);mergedTask.pruefberichte=_pbOhneGeloeschte(mergedTask.pruefberichte,mergedTask.pruefberichteGeloescht);}
                     mergedTask.notizVerlauf=_mergeListByKey(rt.notizVerlauf,localTask.notizVerlauf,n=>((n.ts||'')+'|'+(n.text||'')));
                     mergedTask.zeitEntries=_zeitZeilenMerge(rt.zeitEntries,localTask.zeitEntries); // v280: Standort geht nicht verloren
-                    if(typeof _zeitGeloeschtMerge==='function'&&(Array.isArray(localTask.zeitGeloescht)||Array.isArray(rt.zeitGeloescht))){mergedTask.zeitGeloescht=_zeitGeloeschtMerge(rt.zeitGeloescht,localTask.zeitGeloescht);mergedTask.zeitEntries=_zeitOhneGeloeschte(mergedTask.zeitEntries,mergedTask.zeitGeloescht);} // v289: Löschvermerke
+                    if(typeof _zeitGeloeschtMerge==='function'&&(Array.isArray(localTask.zeitGeloescht)||Array.isArray(rt.zeitGeloescht))){mergedTask.zeitGeloescht=_zeitGeloeschtMerge(rt.zeitGeloescht,localTask.zeitGeloescht);mergedTask.zeitEntries=_zeitOhneGeloeschte(mergedTask.zeitEntries,mergedTask.zeitGeloescht);if(typeof _zeitGerettet==='function')mergedTask.zeitEntries=_zeitGerettet(mergedTask.zeitEntries,rt.zeitEntries,localTask.zeitEntries,mergedTask.zeitGeloescht);} // v289: Löschvermerke
                     mergedTask.ausserhausTermine=_mergeListByKey(rt.ausserhausTermine,localTask.ausserhausTermine,e=>((e.date||'')+'|'+(e.von||'')+'|'+(e.bis||'')+'|'+(e.beschreibung||'')));
                     // v379 (B2, wie PC b1140): über die feste Kennung je Termin dreiseitig (geänderte Uhrzeit = derselbe Termin, kein Doppel; drüben
                     // Gelöschtes bleibt weg). Ohne Momentaufnahme: nach Kennung vereinigen. Die Zeile darüber bleibt als Weg für Prüfsuiten ohne _ahMerge.
@@ -14892,7 +14893,7 @@ function addBauZeitEintrag(){
   const hm=h=>String(h).padStart(2,'0');
   const von=hm(jetzt.getHours())+':'+hm(jetzt.getMinutes());
   // v278: von Hand angelegt – Herkunft ja, Art NICHT (die weiss nur Frank)
-  const entry={date:jetzt.toISOString().slice(0,10),von,bis:'',beschreibung:'',mitarbeiter:'',art:'',quelle:ZEIT_QUELLE_HANDY};
+  const entry={date:jetzt.getFullYear()+'-'+hm(jetzt.getMonth()+1)+'-'+hm(jetzt.getDate()),von,bis:'',beschreibung:'',mitarbeiter:'',art:'',quelle:ZEIT_QUELLE_HANDY};
   if(!t.zeitEntries)t.zeitEntries=[];
   t.zeitEntries.push(entry);
   scheduleSave();
@@ -16543,9 +16544,55 @@ function _afterTimerToggle(t){
   if(typeof currentTaskId!=='undefined'&&currentTaskId===t.id)renderDetail(t);
   else{try{renderList();if(_mobView==='heute')renderHeuteMobil();}catch(e){console.warn('[timer-karte]',e);}} // v131: auch Heute-Kacheln auffrischen
 }
+// Eine Zeit über Mitternacht wird je Tag eine Zeile, nach dem Datum des Geräts. Ein Zeitfeld kennt kein
+// „24:00“, deshalb endet der Tag mit 23:59. Höchstens 31 Tage.
+function _uhrTeile(startMs,endMs){
+  const p=function(n){return String(n).padStart(2,'0');},hm=function(d){return p(d.getHours())+':'+p(d.getMinutes());};
+  const minute=function(ms){return Math.floor(ms/60000);};
+  const raus=[];
+  for(let s=startMs,i=0;i<31;i++){
+    const d=new Date(s),nacht=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),letzter=endMs<nacht;
+    raus.push({date:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),von:hm(d),bis:letzter?hm(new Date(endMs)):'23:59',s:s});
+    if(letzter||minute(endMs)<=minute(nacht))break;
+    s=nacht;
+  }
+  return raus;
+}
+// Lief die Uhr über Mitternacht, bekommt jeder weitere Tag eine eigene Zeile. Der Ort vom Stoppen gehört an
+// die letzte. Rückgabe: deren Kennung.
+function _uhrMitternacht(t,zeile,startMs,endMs){
+  const teile=_uhrTeile(startMs,endMs);
+  if(teile.length<2)return startMs;
+  const stopp=zeile.ortStopp;
+  zeile.bis=teile[0].bis;
+  delete zeile.ortStopp;
+  let letzte=zeile;
+  teile.slice(1).forEach(function(x){
+    letzte=Object.assign({},zeile,{date:x.date,von:x.von,bis:x.bis,art:ZEIT_ART_ARBEIT,quelle:ZEIT_QUELLE_HANDY,uhrStart:x.s});
+    delete letzte.ortStart;
+    t.zeitEntries.push(letzte);
+  });
+  if(stopp)letzte.ortStopp=stopp;
+  return letzte.uhrStart;
+}
+// Wohin die Zeit der Uhr gehört. Ist der Auftrag ausgeblendet, wird er trotzdem gefunden. Gibt es ihn nicht
+// mehr, kommt die Zeit zu „Mein Tagesablauf“ und ist dort als „noch ohne Auftrag“ zu sehen.
+function _uhrZiel(taskId){
+  const t=findTaskById(taskId)||((typeof _fotoTaskById==='function')?_fotoTaskById(taskId):null);
+  if(t)return {t:t,ohne:false};
+  // Der alte Stand vom Gerät kennt vielleicht nur den neuen Auftrag noch nicht
+  if(typeof _mobOfflineActive!=='undefined'&&_mobOfflineActive)return null;
+  const k=(typeof _m2MtKarte==='function')?_m2MtKarte():null;
+  return k?{t:k,ohne:true}:null;
+}
 function toggleMobileTimer(taskId){
-  const t=findTaskById(taskId);if(!t){toast('Task nicht gefunden','error');return;}
   const s=_loadTimerState();
+  const t=findTaskById(taskId);
+  if(!t){
+    // Die Uhr läuft an einem Auftrag, den es hier nicht gibt: anhalten geht trotzdem, und die Zeit bleibt
+    if(s&&s.taskId===taskId&&typeof _stopTimerWithEnd==='function'){_stopTimerWithEnd(Date.now());return;}
+    toast('Task nicht gefunden','error');return;
+  }
   if(s&&s.taskId===taskId){
     // STOPPEN
     const startMs=s.startMs||Date.now();
@@ -16558,7 +16605,7 @@ function toggleMobileTimer(taskId){
     const d1=new Date(startMs),d2=new Date(endMs);
     const pad=n=>String(n).padStart(2,'0');
     const entry={
-      date:d1.toISOString().split('T')[0],
+      date:d1.getFullYear()+'-'+pad(d1.getMonth()+1)+'-'+pad(d1.getDate()),
       von:pad(d1.getHours())+':'+pad(d1.getMinutes()),
       bis:pad(d2.getHours())+':'+pad(d2.getMinutes()),
       beschreibung,
@@ -16570,14 +16617,16 @@ function toggleMobileTimer(taskId){
     try{_ortAnZeile(entry,s,startMs,false);}catch(e){console.warn('[Ort] Zeile',e);}
     if(!t.zeitEntries)t.zeitEntries=[];
     t.zeitEntries.push(entry);
+    const _gestoppt=entry.von+' – '+entry.bis;
+    const _letzte=(typeof _uhrMitternacht==='function')?_uhrMitternacht(t,entry,startMs,endMs):startMs;
     _saveTimerState(null);_stopTickLoop();
-    try{_ortStoppMessen(t.id,startMs);}catch(e){console.warn('[Ort] Stopp',e);}
+    try{_ortStoppMessen(t.id,_letzte);}catch(e){console.warn('[Ort] Stopp',e);}
     clearTimeout(_bauTimerInterval);_bauTimerInterval=null;
     _mOpenSections['Zeiterfassung']=true;
     _mBereichZeigenWennUebersicht('Zeiterfassung'); // v188
     forceSave();
     _afterTimerToggle(t); // v130
-    toast('⏹ '+entry.von+' – '+entry.bis+' | '+beschreibung,'success');
+    toast('⏹ '+_gestoppt+' | '+beschreibung,'success');
   }else{
     /* ⛔ v189: STARTEN → Beschreibung lesen. Hier stand eine FESTE Reihenfolge:
        zuerst das Feld aus Task-Info, und nur falls es fehlt, das aus Baudoku.
@@ -16597,7 +16646,9 @@ function toggleMobileTimer(taskId){
     let _ortVorher=null; // v280: auto-gestoppte Uhr - ihr Stopp-Ort ist der Ort dieses Starts
     // Alten Timer (andere Task) automatisch beenden
     if(s&&s.taskId&&s.taskId!==taskId){
-      const other=findTaskById(s.taskId);
+      // Fehlt der alte Auftrag und auch „Mein Tagesablauf“, bleibt die Zeit am neuen Auftrag stehen, statt verloren zu gehen
+      const _ziel=((typeof _uhrZiel==='function')?_uhrZiel(s.taskId):(findTaskById(s.taskId)?{t:findTaskById(s.taskId)}:null))||{t:t,ohne:true};
+      const other=_ziel.t;
       if(other){
         const startMs=s.startMs||Date.now();const endMs=Date.now();
         if(!other.timeEntries)other.timeEntries=[];
@@ -16605,8 +16656,11 @@ function toggleMobileTimer(taskId){
         if(open)open.end=endMs;else other.timeEntries.push({start:startMs,end:endMs});
         const d1=new Date(startMs),d2=new Date(endMs);const pad=n=>String(n).padStart(2,'0');
         if(!other.zeitEntries)other.zeitEntries=[];
-        other.zeitEntries.push({date:d1.toISOString().split('T')[0],von:pad(d1.getHours())+':'+pad(d1.getMinutes()),bis:pad(d2.getHours())+':'+pad(d2.getMinutes()),beschreibung:(s.beschreibung||'Stoppuhr')+' (auto-gestoppt)',art:ZEIT_ART_ARBEIT,quelle:ZEIT_QUELLE_HANDY});
-        try{_ortAnZeile(other.zeitEntries[other.zeitEntries.length-1],s,startMs,false);_ortVorher={taskId:other.id,startMs:startMs};}catch(e){console.warn('[Ort] auto-gestoppt',e);}
+        other.zeitEntries.push({date:d1.getFullYear()+'-'+pad(d1.getMonth()+1)+'-'+pad(d1.getDate()),von:pad(d1.getHours())+':'+pad(d1.getMinutes()),bis:pad(d2.getHours())+':'+pad(d2.getMinutes()),beschreibung:(s.beschreibung||'Stoppuhr')+' (auto-gestoppt)',art:ZEIT_ART_ARBEIT,quelle:ZEIT_QUELLE_HANDY});
+        const _zeile=other.zeitEntries[other.zeitEntries.length-1];
+        if(_ziel.ohne)_zeile.ohneAuftrag=true;
+        try{_ortAnZeile(_zeile,s,startMs,false);_ortVorher={taskId:other.id,startMs:startMs};}catch(e){console.warn('[Ort] auto-gestoppt',e);}
+        if(typeof _uhrMitternacht==='function'){const _letzte=_uhrMitternacht(other,_zeile,startMs,endMs);if(_ortVorher)_ortVorher.startMs=_letzte;}
       }
     }
     const now=Date.now();
@@ -16649,8 +16703,10 @@ function _fmtDauer(ms){const m=Math.floor(ms/60000);const h=Math.floor(m/60);ret
 // v280: nachgetragen=true bei der Nachfrage "Stoppuhr läuft seit …" - dann KEINE Stopp-Messung
 function _stopTimerWithEnd(endMs,nachgetragen){
   const s=_loadTimerState();if(!s||!s.taskId)return false;
-  const t=findTaskById(s.taskId);
-  if(!t){_saveTimerState(null);_stopTickLoop();return false;}
+  const _ziel=(typeof _uhrZiel==='function')?_uhrZiel(s.taskId):{t:findTaskById(s.taskId)};
+  const t=_ziel&&_ziel.t;
+  // ⛔ Die Uhr nie verwerfen: ohne Ziel läuft sie weiter, sonst wäre die Zeit weg
+  if(!t){toast('Der Auftrag zur Uhr ist gerade nicht da. Die Uhr läuft weiter, die Zeit geht nicht verloren.','error',6000);return false;}
   const startMs=s.startMs||Date.now();
   endMs=Math.min(Math.max(startMs,endMs||Date.now()),Date.now());
   const beschreibung=(s.beschreibung||'').trim()||'Stoppuhr';
@@ -16660,16 +16716,19 @@ function _stopTimerWithEnd(endMs,nachgetragen){
   const d1=new Date(startMs),d2=new Date(endMs);
   const pad=n=>String(n).padStart(2,'0');
   // v278: gleicher Fall wie oben – die Uhr lief waehrend der Arbeit
-  const entry={date:d1.toISOString().split('T')[0],von:pad(d1.getHours())+':'+pad(d1.getMinutes()),bis:pad(d2.getHours())+':'+pad(d2.getMinutes()),beschreibung,art:ZEIT_ART_ARBEIT,quelle:ZEIT_QUELLE_HANDY};
+  const entry={date:d1.getFullYear()+'-'+pad(d1.getMonth()+1)+'-'+pad(d1.getDate()),von:pad(d1.getHours())+':'+pad(d1.getMinutes()),bis:pad(d2.getHours())+':'+pad(d2.getMinutes()),beschreibung,art:ZEIT_ART_ARBEIT,quelle:ZEIT_QUELLE_HANDY};
   try{_ortAnZeile(entry,s,startMs,!!nachgetragen);}catch(e){console.warn('[Ort] Zeile',e);}
   if(!t.zeitEntries)t.zeitEntries=[];
+  if(_ziel.ohne)entry.ohneAuftrag=true;
   t.zeitEntries.push(entry);
+  const _gestoppt=entry.von+' – '+entry.bis;
+  const _letzte=(typeof _uhrMitternacht==='function')?_uhrMitternacht(t,entry,startMs,endMs):startMs;
   _saveTimerState(null);_stopTickLoop();
-  if(!nachgetragen){try{_ortStoppMessen(t.id,startMs);}catch(e){console.warn('[Ort] Stopp',e);}}
+  if(!nachgetragen){try{_ortStoppMessen(t.id,_letzte);}catch(e){console.warn('[Ort] Stopp',e);}}
   try{clearTimeout(_bauTimerInterval);_bauTimerInterval=null;}catch(e){}
   forceSave();
   try{if(currentTaskId===t.id)renderDetail(t);else renderList();}catch(e){}
-  toast('⏹ '+entry.von+' – '+entry.bis+' | '+beschreibung,'success');
+  toast('⏹ '+_gestoppt+' | '+beschreibung+(_ziel.ohne?', bei „Mein Tagesablauf“, noch ohne Auftrag':''),'success');
   return true;
 }
 // Punkt 1: Leiste am unteren Rand – sichtbar in jeder Ansicht, solange die Uhr läuft
@@ -16836,7 +16895,8 @@ window.addEventListener('resize',function(){
 // Archivierte und auf "spaeter" gestellte Karten bleiben draussen. Nur GELESEN.
 function _gtbBaustellen(max){
   const grenze=(typeof max==='number'&&max>0)?max:6;
-  const heute=new Date().toISOString().split('T')[0];
+  // Das Datum des Geräts, nicht die Weltzeit: die liefert nach Mitternacht noch den Vortag
+  const _jetzt=new Date(),heute=_jetzt.getFullYear()+'-'+String(_jetzt.getMonth()+1).padStart(2,'0')+'-'+String(_jetzt.getDate()).padStart(2,'0');
   const raus=[],gesehen={};
   function nimm(t,unter,art){
     if(!t||!t.id||gesehen[t.id])return;
@@ -17195,8 +17255,8 @@ function resumeMobileTimerIfNeeded(){
   // Boards noch nicht geladen (z.B. direkt nach App-Start vor Drive-Sync):
   // Timer-State erhalten – nach findOrPickFile() wird diese Funktion erneut aufgerufen.
   if(Object.keys(boards).length===0)return;
-  const t=findTaskById(s.taskId);
-  if(!t){_saveTimerState(null);return;}
+  const t=findTaskById(s.taskId)||((typeof _fotoTaskById==='function')?_fotoTaskById(s.taskId):null);
+  // ⛔ Auch ohne Auftrag bleibt die Uhr stehen, wie sie ist. Beim Stoppen findet die Zeit ihren Platz (_uhrZiel).
   // Wenn Detail dieser Task offen ist, Tick starten
   if(currentTaskId===s.taskId)_startTickLoop();
   _updateGlobalTimerBar();          // v79 Punkt 1
@@ -17322,7 +17382,7 @@ function updateTermineGesamt(){
 function addZeit(){
   const t=currentTask();if(!t)return;
   if(!t.zeitEntries)t.zeitEntries=[];
-  const today=new Date().toISOString().split('T')[0];
+  const _jetzt=new Date(),today=_jetzt.getFullYear()+'-'+String(_jetzt.getMonth()+1).padStart(2,'0')+'-'+String(_jetzt.getDate()).padStart(2,'0');
   // v278: von Hand angelegt – Herkunft ja, Art NICHT
   t.zeitEntries.push({date:today,von:'',bis:'',beschreibung:'',art:'',quelle:ZEIT_QUELLE_HANDY});
   _mOpenSections['Zeiterfassung']=true;
@@ -17341,7 +17401,10 @@ function removeZeit(i){
 function updateZeit(i,f,v){
   const t=currentTask();if(!t)return;
   if(!t.zeitEntries||!t.zeitEntries[i])return;
-  t.zeitEntries[i][f]=v;scheduleSave();
+  const _alt=t.zeitEntries[i][f];
+  t.zeitEntries[i][f]=v;
+  if(String(_alt==null?'':_alt)!==String(v)&&typeof _zeitNeueKennung==='function')_zeitNeueKennung(t,t.zeitEntries[i]);
+  scheduleSave();
 }
 
 // ══ v280: STANDORT bei Start und Stopp der Uhr ═══════════════════════════════
@@ -17459,8 +17522,11 @@ function _ortAblegen(taskId,startMs,feld,o){
     const s=_loadTimerState();
     if(s&&s.taskId===taskId&&s.startMs===startMs){s.ortStart=o;_saveTimerState(s);return true;}
   }
-  const t=findTaskById(taskId);if(!t)return false;
-  const z=(t.zeitEntries||[]).find(function(e){return e&&e.uhrStart===startMs;});
+  const t=findTaskById(taskId)||((typeof _fotoTaskById==='function')?_fotoTaskById(taskId):null);if(!t)return false;
+  // Während der Messung geändert: die Zeile hat inzwischen eine neue Kennung
+  let kenn=startMs;
+  while(typeof _uhrKennungNeu!=='undefined'&&_uhrKennungNeu['u'+kenn])kenn=_uhrKennungNeu['u'+kenn];
+  const z=(t.zeitEntries||[]).find(function(e){return e&&e.uhrStart===kenn;});
   if(!z)return false;
   if(z[feld]&&z[feld].entfernt)return false; // v289: von Hand entfernt – eine späte Messung holt ihn nicht zurück
   z[feld]=o;
@@ -17499,13 +17565,15 @@ function _ortNeuZeichnen(t,z){
 }
 function _ortTeil(o,wort,i,feld,accText){
   if(o.fehler)return '<div class="zo-z zo-ohne">📍 '+esc(wort)+': ohne Standort ('+esc(o.fehler)+')</div>';
-  const url='https://www.google.com/maps/search/?api=1&query='+Number(o.lat)+','+Number(o.lon);
+  // Ein eingetippter Ort hat keine Messung und manchmal keinen Punkt auf der Karte
+  const gemessen=!(o.gesucht||(o.vonHand&&o.lat==null&&!o.adresseGemessen));
+  const url='https://www.google.com/maps/search/?api=1&query='+(o.lat!=null?(Number(o.lat)+','+Number(o.lon)):encodeURIComponent(o.adresse||''));
   return '<div class="zo-z">'
-    +'<a class="zo-pin" href="'+escAttr(url)+'" target="_blank" rel="noopener" title="Gemessenen Punkt in Google Maps zeigen">📍 '+esc(wort)+'</a>'
-    +'<span class="zo-adr">'+esc(o.adresse||'Adresse nicht gefunden')+' <span class="zo-acc">'+esc(accText||('±'+o.acc+' m'))+'</span></span>'
+    +'<a class="zo-pin" href="'+escAttr(url)+'" target="_blank" rel="noopener" title="'+(gemessen?'Gemessenen Punkt':'Adresse')+' in Google Maps zeigen">📍 '+esc(wort)+'</a>'
+    +'<span class="zo-adr">'+esc(o.adresse||'Adresse nicht gefunden')+' <span class="zo-acc">'+esc(gemessen?(accText||('±'+o.acc+' m')):'von Hand eingetragen')+'</span></span>'
     +'<button class="zo-edit" onclick="_ortBearbeiten('+i+',\''+feld+'\')" title="Adresse oder Zuordnung anpassen" aria-label="Standort anpassen">✎</button>'
     +'</div>'
-    +(o.vonHand?'<div class="zo-hand">von Hand geändert · gemessen: '+esc(o.adresseGemessen||'keine Adresse')+'</div>':'')
+    +(o.vonHand&&gemessen?'<div class="zo-hand">von Hand geändert · gemessen: '+esc(o.adresseGemessen||'keine Adresse')+'</div>':'')
     +(o.passtZu&&o.passtZu.id?'<div class="zo-passt">↳ passt zu: '+esc(o.passtZu.titel||'')+'</div>':'');
 }
 function _ortZeile(z,i){
@@ -17517,7 +17585,7 @@ function _ortZeile(z,i){
     const gleich=a&&b&&!a.fehler&&!b.fehler&&(a.adresse||'')===(b.adresse||'')
       &&((a.passtZu&&a.passtZu.id)||'')===((b.passtZu&&b.passtZu.id)||'')&&!!a.vonHand===!!b.vonHand;
     let h='';
-    if(gleich)h=_ortTeil(a,'Start + Stopp',i,'beide','±'+a.acc+' / ±'+b.acc+' m');
+    if(gleich)h=_ortTeil(a,'Start + Stopp',i,'beide',(a.acc!=null&&b.acc!=null)?('±'+a.acc+' / ±'+b.acc+' m'):'');
     else{if(a)h+=_ortTeil(a,'Start',i,'ortStart');if(b)h+=_ortTeil(b,'Stopp',i,'ortStopp');}
     return '<div class="zeit-ort">'+h+'</div>';
   }catch(e){return '';}
@@ -17566,6 +17634,40 @@ function _zeitGrabstein(t,z){
   if(!Array.isArray(t.zeitGeloescht))t.zeitGeloescht=[];
   if(!t.zeitGeloescht.some(function(g){return g&&g.u===z.uhrStart;}))t.zeitGeloescht.push({u:z.uhrStart,t:Date.now()});
   return true;
+}
+// Wird eine schon abgeglichene Zeit hier geändert, bekommt sie eine neue Kennung und die alte einen Löschvermerk.
+// Sonst stünden nach gleichzeitigem Speichern am PC beide Fassungen da: der Abgleich vergleicht Tag, Von, Bis und Text.
+var _uhrKennungNeu={}; // alte Kennung -> neue, damit eine noch laufende Messung ihre Zeile findet
+function _zeitNeueKennung(t,z){
+  if(!t||!z||z.uhrStart==null)return false;
+  const snap=(typeof _mobSnapListe==='function')?_mobSnapListe(t.id,'zeitEntries'):null;
+  const unterwegs=(typeof _mobSaving!=='undefined')&&_mobSaving;
+  // Noch nie abgeglichen: drüben gibt es keine alte Fassung
+  if(!unterwegs&&Array.isArray(snap)&&!snap.some(function(x){return x&&x.uhrStart===z.uhrStart;}))return false;
+  const alt=z.uhrStart,belegt={};
+  _zeitGrabstein(t,z);
+  (t.zeitEntries||[]).concat((t.zeitGeloescht||[]).map(function(g){return {uhrStart:g&&g.u};})).forEach(function(x){if(x&&x.uhrStart!=null)belegt['u'+x.uhrStart]=1;});
+  let u=Number(alt)+1;
+  while(belegt['u'+u])u++;
+  z.uhrStart=u;
+  _uhrKennungNeu['u'+alt]=u;
+  return true;
+}
+// Der Abgleich hält zwei Zeilen mit gleichem Tag, Von, Bis und Text für dieselbe. Wurde nur die Art oder der Auftrag
+// geändert, bleibt dabei womöglich die alte Fassung stehen, und ihr Löschvermerk nimmt sie danach heraus: die Zeit
+// wäre weg. Dann kommt hier die geänderte Fassung dazu. liste = Ergebnis, a und b = beide Seiten vor dem Abgleich.
+function _zeitGerettet(liste,a,b,grab){
+  if(!Array.isArray(liste)||!Array.isArray(grab)||!grab.length)return liste;
+  const key=function(e){return (e.date||'')+'|'+(e.von||'')+'|'+(e.bis||'')+'|'+(e.beschreibung||'');};
+  const weg={},ersetzt={},alle=(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).filter(function(z){return z&&z.uhrStart!=null;});
+  grab.forEach(function(g){if(g&&g.u!=null)weg['u'+g.u]=1;});
+  alle.forEach(function(z){if(weg['u'+z.uhrStart])ersetzt[key(z)]=1;});
+  const out=liste.slice();
+  alle.forEach(function(z){
+    if(weg['u'+z.uhrStart]||!ersetzt[key(z)])return;
+    if(!out.some(function(x){return x&&(x.uhrStart===z.uhrStart||key(x)===key(z));}))out.push(z);
+  });
+  return out;
 }
 // ══ v283: UHR-ZEILEN AN NICHT OFFENEN KARTEN BEIM SPEICHERKONFLIKT ═════════════
 /* Befund 13.09.2026 (Code gelesen): Stopp ueber die Uhr-Leiste (_stopTimerWithEnd) haengt die
@@ -17661,10 +17763,10 @@ function _ortBearbeitenFuer(t,i,feld){
   _ortEdit={taskId:t.id,i:i,uhrStart:z.uhrStart,felder:felder,passt:o.passtZu||null,
     passtVonHand:!!o.passtZuVonHand,gemessen:o.adresseGemessen||''};
   const d=new Date(o.zeit||Date.now());const p=function(n){return String(n).padStart(2,'0');};
-  const url='https://www.google.com/maps/search/?api=1&query='+Number(o.lat)+','+Number(o.lon);
+  const url='https://www.google.com/maps/search/?api=1&query='+(o.lat!=null?(Number(o.lat)+','+Number(o.lon)):encodeURIComponent(o.adresse||''));
   const g=document.getElementById('ortBlattGemessen');
-  if(g)g.innerHTML='Gemessen am '+p(d.getDate())+'.'+p(d.getMonth()+1)+'. um '+p(d.getHours())+':'+p(d.getMinutes())+' Uhr · ±'+Number(o.acc)+' m<br>'
-    +esc(o.adresseGemessen||'keine Adresse gefunden')+' · <a href="'+escAttr(url)+'" target="_blank" rel="noopener">in Google zeigen</a>';
+  if(g)g.innerHTML=(!(o.gesucht||(o.vonHand&&o.lat==null&&!o.adresseGemessen))?('Gemessen am '+p(d.getDate())+'.'+p(d.getMonth()+1)+'. um '+p(d.getHours())+':'+p(d.getMinutes())+' Uhr · ±'+Number(o.acc)+' m<br>'
+    +esc(o.adresseGemessen||'keine Adresse gefunden')):'Von Hand eingetragen, nicht gemessen')+' · <a href="'+escAttr(url)+'" target="_blank" rel="noopener">in Google zeigen</a>';
   const inp=document.getElementById('ortAdresse');if(inp)inp.value=o.adresse||'';
   const su=document.getElementById('ortSuche');if(su)su.value='';
   _ortPasstZeichnen();_ortSucheZeichnen();
@@ -17722,6 +17824,11 @@ function _ortSpeichern(){
     const o=z[f];if(!o||o.fehler||o.entfernt)return;
     // ⛔ Kopie: lat/lon/acc/zeit bleiben wie gemessen - nur Text und Zuordnung aendern sich
     const neu=Object.assign({},o);
+    if(o.gesucht||(o.vonHand&&o.lat==null&&!o.adresseGemessen)){
+      // Von Hand eingetragen: ohne Adresse bleibt nichts übrig, und ein nachgeschlagener Punkt gilt nur für seine Adresse
+      if(!adr){z[f]={entfernt:true,zeit:o.zeit||'',geaendert:jetzt};return;}
+      if(o.gesucht&&adr!==o.adresse){delete neu.lat;delete neu.lon;delete neu.gesucht;}
+    }
     neu.adresse=adr;
     neu.vonHand=(adr!==(o.adresseGemessen||''));
     neu.passtZu=e.passt?{id:e.passt.id,titel:e.passt.titel}:null;
@@ -17884,10 +17991,10 @@ function _tagListeHtml(punkte){
       +'<div class="tag-text">'
       +'<div class="tag-kopf">'+_tagZeitHm(p.ms)+' '+p.art+' · '+esc(p.t.title||'(ohne Titel)')+'</div>'
       +(p.sichtbar?'':'<div class="tag-klein">💻 nur am PC</div>')
-      +'<div class="tag-adr">'+(p.mitOrt
-        ?(esc(p.o.adresse||'Adresse nicht gefunden')+' <span class="tag-klein">±'+Number(p.o.acc)+' m</span>')
+      +'<div class="tag-adr">'+((p.mitOrt||p.o.adresse)
+        ?(esc(p.o.adresse||'Adresse nicht gefunden')+' <span class="tag-klein">'+(!(p.o.gesucht||(p.o.vonHand&&p.o.lat==null&&!p.o.adresseGemessen))?('±'+Number(p.o.acc)+' m'):'von Hand eingetragen')+'</span>')
         :('ohne Standort ('+esc(p.o.fehler||'')+')'))+'</div>'
-      +(p.mitOrt&&p.o.vonHand?'<div class="tag-klein">von Hand geändert · gemessen: '+esc(p.o.adresseGemessen||'keine Adresse')+'</div>':'')
+      +(p.mitOrt&&p.o.vonHand&&!(p.o.gesucht||(p.o.vonHand&&p.o.lat==null&&!p.o.adresseGemessen))?'<div class="tag-klein">von Hand geändert · gemessen: '+esc(p.o.adresseGemessen||'keine Adresse')+'</div>':'')
       +(p.mitOrt&&p.o.passtZu&&p.o.passtZu.id?'<div class="tag-klein">↳ passt zu: '+esc(p.o.passtZu.titel||'')+'</div>':'')
       +_tagKnoepfe(p,idx)
       +'</div></div>';
@@ -17898,7 +18005,7 @@ function _tagPopupHtml(punkte,idxListe){
   return '<div class="tag-pop">'+idxListe.map(function(idx){
     const p=punkte[idx];
     return '<div class="tag-pop-z"><b>'+p.nr+'</b> · '+_tagZeitHm(p.ms)+' '+p.art+' · '+esc(p.t.title||'(ohne Titel)')
-      +'<br>'+esc(p.o.adresse||'Adresse nicht gefunden')+' ±'+Number(p.o.acc)+' m</div>';
+      +'<br>'+esc(p.o.adresse||'Adresse nicht gefunden')+(!(p.o.gesucht||(p.o.vonHand&&p.o.lat==null&&!p.o.adresseGemessen))?(' ±'+Number(p.o.acc)+' m'):', von Hand eingetragen')+'</div>';
   }).join('')+_tagKnoepfe(punkte[idxListe[0]],idxListe[0])+'</div>';
 }
 function _tagKarteZeichnen(punkte){
@@ -27312,8 +27419,10 @@ function _m2AufZeitSichern(){
   if(i>=0){
     const z=(t.zeitEntries||[])[i];if(!z)return;
     if(!_m2OffNeu(z)&&_m2OffNein(t))return;
+    const _was=function(){return JSON.stringify([z.date||'',z.von||'',z.bis||'',z.beschreibung||'',z.art||'']);},_vorher=_was();
     z.date=w.date;z.von=w.von;z.bis=w.bis;z.beschreibung=w.beschreibung;
     if(w.art!==String(z.art||''))z.art=w.art;
+    if(_was()!==_vorher&&typeof _zeitNeueKennung==='function')_zeitNeueKennung(t,z);
   }else{
     if(!Array.isArray(t.zeitEntries))t.zeitEntries=[];
     t.zeitEntries.push({date:w.date,von:w.von,bis:w.bis,beschreibung:w.beschreibung,art:w.art,quelle:ZEIT_QUELLE_HANDY});
@@ -28418,7 +28527,8 @@ function _m2AufZeitOrtZeile(o,wort,feld){
   if(o.fehler)return '<div class="m2-li">'+_m2Ic('weg')+'<span><b>'+_m2E(wort+': ohne Standort')+'</b><small>'+_m2E(String(o.fehler))+'</small></span></div>';
   const klein=[];
   if(o.acc!=null&&o.acc!=='')klein.push('auf '+o.acc+' m genau');
-  if(o.vonHand)klein.push('von Hand geändert, gemessen: '+(o.adresseGemessen||'keine Adresse'));
+  if(o.gesucht||(o.vonHand&&o.lat==null&&!o.adresseGemessen))klein.push('von Hand eingetragen');
+  else if(o.vonHand)klein.push('von Hand geändert, gemessen: '+(o.adresseGemessen||'keine Adresse'));
   if(o.passtZu&&o.passtZu.id)klein.push('passt zu: '+String(o.passtZu.titel||''));
   return '<button type="button" class="m2-li" onclick="_m2AufZeitOrt(\''+_jsa(feld)+'\')">'+_m2Ic('weg')+'<span><b>'+_m2E(wort+': '+(o.adresse||'Adresse nicht gefunden'))+'</b>'+(klein.length?'<small>'+_m2E(klein.join(', '))+'</small>':'')+'</span>'+_m2Ic('vor')+'</button>';
 }
@@ -30075,10 +30185,12 @@ function _m2MeTagHtml(){
 function _m2MeTagZeile(p,idx){
   const nr='<i class="m2-nr'+(p.feld==='ortStart'?' m2-start':'')+'">'+(p.mitOrt?p.nr:'−')+'</i>';
   let klein='<small>'+_m2E(p.t.title||'(ohne Titel)')+'</small>';
-  if(p.mitOrt){
+  if(p.z.ohneAuftrag)klein+='<small>noch ohne Auftrag</small>';
+  if(p.mitOrt||p.o.adresse){
     const genau=Number(p.o.acc);
     klein+='<small>'+_m2E(p.o.adresse||'Adresse nicht gefunden')+((!isNaN(genau)&&genau>0)?(', auf '+Math.round(genau)+' m genau'):'')+'</small>';
-    if(p.o.vonHand)klein+='<small>'+_m2E('von Hand geändert, gemessen: '+(p.o.adresseGemessen||'keine Adresse'))+'</small>';
+    if(p.o.gesucht||(p.o.vonHand&&p.o.lat==null&&!p.o.adresseGemessen))klein+='<small>von Hand eingetragen</small>';
+    else if(p.o.vonHand)klein+='<small>'+_m2E('von Hand geändert, gemessen: '+(p.o.adresseGemessen||'keine Adresse'))+'</small>';
     if(p.o.passtZu&&p.o.passtZu.id)klein+='<small>'+_m2E('passt zu: '+(p.o.passtZu.titel||''))+'</small>';
   }else klein+='<small>'+_m2E('ohne Standort'+(p.o.fehler?(': '+p.o.fehler):''))+'</small>';
   if(!p.sichtbar)klein+='<small class="m2-fr">'+_m2AlAbz('Liegt nur am PC')+'</small>';
@@ -30090,10 +30202,10 @@ function _m2MeTagBlatt(idx){
   const p=(_m2.meTagP||[])[idx];if(!p)return;
   const titel=_tagZeitHm(p.ms)+' '+p.art;
   let h=_m2BlattKopf(titel)
-    +'<div class="m2-hinw">'+_m2E(p.t.title||'(ohne Titel)')+(p.mitOrt?('<br>'+_m2E(p.o.adresse||'Adresse nicht gefunden')):'')+'</div>';
+    +'<div class="m2-hinw">'+_m2E(p.t.title||'(ohne Titel)')+((p.mitOrt||p.o.adresse)?('<br>'+_m2E(p.o.adresse||'Adresse nicht gefunden')):'')+'</div>';
   if(p.sichtbar)h+=_m2KnopfAuftrag(String(p.t.id),'m2-li',_m2Ic('form')+'<span><b>Auftrag öffnen</b></span>'+_m2Ic('vor'));
   if(p.mitOrt)h+=_m2MeZeile('_m2MeTagZeig('+idx+')','pin','Auf der Karte zeigen','',0);
-  if(p.sichtbar&&p.mitOrt)h+=_m2MeZeile('_m2MeTagOrt('+idx+')','stift','Standort ändern','',0);
+  if(p.sichtbar&&(p.mitOrt||p.o.adresse))h+=_m2MeZeile('_m2MeTagOrt('+idx+')','stift','Standort ändern','',0);
   if(p.mitOrt)h+='<a class="m2-li" target="_blank" rel="noopener" href="'+escAttr('https://www.google.com/maps/search/?api=1&query='+parseFloat(p.o.lat)+','+parseFloat(p.o.lon))+'">'+_m2Ic('weg')+'<span><b>In Google Maps zeigen</b></span>'+_m2Ic('vor')+'</a>';
   _m2BlattAuf('metag',titel,h);
 }
@@ -30110,7 +30222,7 @@ function _m2MeTagNadel(erster){
 function _m2MeTagOrt(idx){
   const p=(_m2.meTagP||[])[idx];
   _m2BlattZu();
-  if(!p||!p.sichtbar||!p.mitOrt)return;
+  if(!p||!p.sichtbar||!(p.mitOrt||p.o.adresse))return;
   const auftrag=_m2Finde(p.t.id);
   if(!auftrag){toast('Den Auftrag gibt es am Handy nicht mehr.','info',4000);return;}
   const liste=auftrag.zeitEntries||[];
@@ -30882,11 +30994,14 @@ function _m2StatischFuellen(){
   if(mnu&&mnu.parentNode!==document.body)document.body.appendChild(mnu);
 }
 function _m2Init(){
+  // Im unsichtbaren Rahmen von „Mein Tag“ gibt es keine Oberfläche
+  if(typeof _m2MtImRahmen==='function'&&_m2MtImRahmen()){_m2MtRahmenAn();return;}
   try{
     if(_m2.an||!document.body||!_m2El('m2Start')||!_m2El('m2Fuss'))return;
     _m2.an=true;
     _m2StatischFuellen();
     _m2Einhaengen();
+    if(typeof _m2MtFensterAn==='function')_m2MtFensterAn();
     document.body.classList.add('m2-an','m2-aus');
     // Gezeichnet wird erst, wenn das ganze Programm geladen ist.
     const los=function(){
@@ -30920,6 +31035,413 @@ function _m2Init(){
     setInterval(function(){if(document.visibilityState!=='hidden')_m2Bald();},60000);
   }catch(e){console.warn('[M2] Start:',e);}
 }
+
+// ══ „MEIN TAG“: DAS EIGENE SYMBOL ══
+// tag.html zeichnet auf und legt jeden Tipp zuerst auf dem Gerät ab. In die gemeinsame Datei tragen kann
+// ihn nur dieses Programm: in einem unsichtbaren Rahmen von tag.html, oder wenn PAM Mobil 2 im selben
+// Speicher selbst offen ist. Drei Merkplätze, und jeder hat genau einen Schreiber:
+//   pam2_tag         schreibt nur tag.html: die Einträge
+//   pam2_tag_fertig  schreibt nur dieses Programm: was davon eingetragen ist, und was am PC geändert wurde
+//   pam2_tag_liste   schreibt nur dieses Programm: Aufträge und Termine zum Erkennen und Suchen
+const M2_MT_EINTRAEGE='pam2_tag', M2_MT_FERTIG='pam2_tag_fertig', M2_MT_LISTE='pam2_tag_liste', M2_MT_RUECK='pam2_tag_rueck';
+const M2_MT_VORAUS=14;                 // Termine so viele Tage voraus, damit tag.html sie auch ohne Empfang kennt
+const M2_MT_RUECK_MS=15*60000;         // so lange führt eine Anmeldung zurück zu „Mein Tag“
+const M2_MT_FELDER=['d','von','bis','text','art','ohne','auf'];
+var _m2Mt={wartet:{},stand:'',fehlt:null,seit:Date.now(),anmelden:false,liste:null,listeZeit:0,konflikte:0,uhrNein:0,tokenSeit:0};
+function _m2MtImRahmen(){
+  try{return window.name==='m2tag'&&window.parent!==window&&window.parent.location.origin===location.origin;}
+  catch(e){return false;}
+}
+function _m2MtLies(k,sonst){try{const x=JSON.parse(localStorage.getItem(k)||'null');return x==null?sonst:x;}catch(e){return sonst;}}
+function _m2MtLege(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true;}catch(e){console.warn('[Mein Tag] ablegen:',e);return false;}}
+// Alle Aufträge, auch ausgeblendete und weggefilterte: fn(Auftrag, Board)
+function _m2MtAlle(fn){
+  [boards,hiddenBoards,_mobileFilteredOut].forEach(function(topf){
+    Object.keys(topf||{}).forEach(function(bn){
+      if(bn.charAt(0)==='_'||!Array.isArray(topf[bn]))return;
+      topf[bn].forEach(function(t){if(t&&t.id)fn(t,bn);});
+    });
+  });
+}
+// „Mein Tagesablauf“: der allgemeine Eintrag (Board-Typ notiz) mit dem Haken „in Ausführung“
+function _m2MtKarte(){
+  const gut=[];
+  try{
+    _m2MtAlle(function(t,bn){
+      if(((boardTypes&&boardTypes[bn])||'')!=='notiz')return;
+      if((t.inAusfuehrung===true||t.inAusfuehrung==='true')&&!t.archiviert&&!t.spaeterBearbeiten)gut.push(t);
+    });
+  }catch(e){return null;}
+  return gut.filter(function(t){return /tagesablauf/i.test(t.title||'');})[0]||gut[0]||null;
+}
+function _m2MtAuftrag(id){return id?(findTaskById(id)||_fotoTaskById(id)||null):null;}
+
+// ── Aus einem Eintrag von tag.html wird eine Zeitzeile ──
+// Text und Art: dieselben Regeln wie textVon und artVon in tag.html.
+function _m2MtArt(e){return e.art||(e.k==='fahrt'?'fahrt':ZEIT_ART_ARBEIT);}
+function _m2MtText(e){
+  if(e.was)return e.was;
+  if(e.k==='fahrt')return 'Fahrt'+(e.ziel?(' nach '+(String(e.ziel.a||'').split(',')[0].trim()||e.ziel.t)):'');
+  if(e.k==='baustelle')return 'Baustelle';
+  const art=_m2MtArt(e);
+  if(art===ZEIT_ART_ARBEIT)return 'Etwas anderes';
+  const x=ZEIT_ARTEN_MOB.filter(function(a){return a.wert===art;})[0];
+  return x?x.text:'Arbeit';
+}
+function _m2MtWunsch(e){
+  const teile=_uhrTeile(e.s,e.e),auf=(e.auf&&_m2MtAuftrag(e.auf.i))?e.auf.i:'';
+  return {d:teile[0].date,von:teile[0].von,bis:teile[teile.length-1].bis,text:_m2MtText(e),art:_m2MtArt(e),
+    ohne:e.k==='baustelle'&&!auf,auf:auf,n:teile.length};
+}
+// Was an der Zeile gerade steht. Auf „Mein Tagesablauf“ gilt: kein Auftrag gewählt.
+function _m2MtIst(x,karte){
+  const z=x.z,ohne=!!z.ohneAuftrag;
+  return {d:z.date||'',von:z.von||'',bis:z.bis||'',text:z.beschreibung||'',art:z.art||'',ohne:ohne,
+    auf:(ohne||(karte&&x.t.id===karte.id))?'':x.t.id};
+}
+function _m2MtGleich(a,b){return !!a&&!!b&&M2_MT_FELDER.every(function(f){return a[f]===b[f];})&&(a.n||1)===(b.n||1);}
+// Der Ort, nur mit den bekannten Angaben. gesucht heißt: der Punkt ist zur Adresse nachgeschlagen, nicht gemessen.
+function _m2MtOrt(o){
+  if(!o)return null;
+  if(o.entfernt)return {entfernt:true,zeit:o.zeit||''};
+  if(o.fehler)return {fehler:String(o.fehler),zeit:o.zeit||''};
+  const r={};
+  ['lat','lon','acc','zeit','adresse','adresseGemessen'].forEach(function(f){if(o[f]!=null&&o[f]!=='')r[f]=o[f];});
+  if(o.vonHand)r.vonHand=true;
+  if(o.gesucht)r.gesucht=true;
+  return r;
+}
+function _m2MtOrtSig(o){return o?JSON.stringify(_m2MtOrt(o)):'';}
+// Setzt den Ort, wenn „Mein Tag“ einen neuen hat. Was am PC zuletzt von Hand geändert wurde, bleibt.
+function _m2MtOrtSetzen(z,feld,o,taskId,f,alteSig){
+  const sig=_m2MtOrtSig(o),alt=z[feld];
+  if(!sig||(alt&&(alteSig===sig||_m2MtOrtSig(alt)===sig)))return false;
+  const g=Number(alt&&alt.geaendert)||0;
+  if(g&&f&&g>(f.t||0)&&g>(Number(o.geaendert)||0))return false;
+  const neu=_m2MtOrt(o);
+  if(neu.adresse&&!z.ohneAuftrag){const p=_ortPasstZu(neu.adresse,taskId);if(p)neu.passtZu=p;}
+  if(alt)neu.geaendert=Date.now();
+  z[feld]=neu;
+  return true;
+}
+// Alle Zeilen aus „Mein Tag“, nach Eintrag; dazu die vergebenen Kennungen und die Löschvermerke
+function _m2MtBestand(){
+  const b={zeilen:{},belegt:{},grab:{},archiv:{}};
+  _m2MtAlle(function(t){
+    (Array.isArray(t.zeitEntries)?t.zeitEntries:[]).forEach(function(z){
+      if(!z)return;
+      if(z.uhrStart!=null)b.belegt['u'+z.uhrStart]=1;
+      if(z.tagId)(b.zeilen[z.tagId]=b.zeilen[z.tagId]||[]).push({t:t,z:z});
+    });
+    (Array.isArray(t.zeitGeloescht)?t.zeitGeloescht:[]).forEach(function(g){if(g&&g.u!=null){b.belegt['u'+g.u]=1;b.grab['u'+g.u]=1;}});
+  });
+  (Array.isArray(_remoteArchivedTasks)?_remoteArchivedTasks:[]).forEach(function(t){
+    ((t&&Array.isArray(t.zeitEntries))?t.zeitEntries:[]).forEach(function(z){if(z&&z.tagId)b.archiv[z.tagId]=1;});
+  });
+  Object.keys(b.zeilen).forEach(function(id){
+    b.zeilen[id].sort(function(x,y){return ((x.z.date||'')+(x.z.von||''))<((y.z.date||'')+(y.z.von||''))?-1:1;});
+  });
+  return b;
+}
+function _m2MtKennung(ms,b){let u=ms;while(b.belegt['u'+u])u++;b.belegt['u'+u]=1;return u;}
+function _m2MtAllesWeg(f,b){return !!(f&&f.z&&f.z.length&&f.z.every(function(x){return b.grab['u'+x.u];}));}
+
+// Trägt einen Eintrag ein. Rückgabe: was danach als eingetragen gilt; null = es fehlt „Mein Tagesablauf“.
+// Wurde etwas am PC geändert und am Handy nicht, bleibt die Fassung vom PC, Feld für Feld.
+function _m2MtEintragen(e,f,b,karte,betroffen){
+  const alt=b.zeilen[e.id]||[];
+  const raus=function(){
+    alt.forEach(function(x){
+      const i=x.t.zeitEntries.indexOf(x.z);
+      if(i>=0)x.t.zeitEntries.splice(i,1);
+      if(x.z.uhrStart!=null)b.grab['u'+x.z.uhrStart]=1;
+      _zeitGrabstein(x.t,x.z);
+      betroffen[x.t.id]=1;
+    });
+    b.zeilen[e.id]=[];
+  };
+  if(e.weg){const neu=alt.length>0;raus();return {nr:e.nr,soll:0,w:null,neu:neu};}
+  const w=_m2MtWunsch(e),fertig={nr:e.nr,soll:w.n,w:w,os:_m2MtOrtSig(e.os),op:_m2MtOrtSig(e.op),neu:false};
+  // Die letzte gemeinsame Fassung: was zuletzt übertragen oder vom PC übernommen wurde
+  const basis=(f&&f.stand&&e.st===f.stand.t)
+    ?Object.assign({n:1},f.stand,{auf:f.stand.auf?f.stand.auf.i:''}):(f&&f.w)||null;
+  const gleich=_m2MtGleich(w,basis);
+  const orte=function(zeilen){
+    const an=zeilen[0],ab=zeilen[zeilen.length-1];
+    const x=_m2MtOrtSetzen(an.z,'ortStart',e.os,an.t.id,f,f&&f.os),y=_m2MtOrtSetzen(ab.z,'ortStopp',e.op,ab.t.id,f,f&&f.op);
+    if(x)betroffen[an.t.id]=1;
+    if(y)betroffen[ab.t.id]=1;
+    return x||y;
+  };
+  if(!alt.length){
+    if(b.archiv[e.id]){fertig.soll=-1;return fertig;}
+    if(gleich&&_m2MtAllesWeg(f,b)){fertig.soll=0;fertig.weg=1;return fertig;}
+  }else if(gleich){
+    fertig.soll=alt.length;
+    fertig.neu=orte(alt);
+    return fertig;
+  }
+  let ziel=w,t=w.auf?_m2MtAuftrag(w.auf):karte;
+  if(alt.length===1&&w.n===1&&basis&&(basis.n||1)===1){
+    const ist=_m2MtIst(alt[0],karte);
+    ziel={n:1};
+    M2_MT_FELDER.forEach(function(k){ziel[k]=(w[k]===basis[k])?ist[k]:w[k];});
+    if(ziel.auf)ziel.ohne=false;
+    if(!(_m2Min(ziel.bis)>=_m2Min(ziel.von))){ziel.d=w.d;ziel.von=w.von;ziel.bis=w.bis;}
+    if(ziel.auf===ist.auf&&(ziel.auf||ist.ohne===ziel.ohne))t=alt[0].t;
+    else t=ziel.auf?_m2MtAuftrag(ziel.auf):karte;
+    if(t===alt[0].t&&_m2MtGleich(ziel,Object.assign({n:1},ist))){fertig.neu=orte(alt);return fertig;}
+  }
+  if(!t)return null;
+  const teile=(w.n===1)?[{date:ziel.d,von:ziel.von,bis:ziel.bis,s:e.s}]:_uhrTeile(e.s,e.e);
+  // Steht alles schon genau so da (nur die Rückmeldung ging verloren), bleibt es stehen
+  const steht=alt.length===teile.length&&alt.every(function(x,i){
+    return x.t===t&&x.z.date===teile[i].date&&x.z.von===teile[i].von&&x.z.bis===teile[i].bis
+      &&(x.z.beschreibung||'')===ziel.text&&(x.z.art||'')===ziel.art&&!!x.z.ohneAuftrag===!!ziel.ohne;
+  });
+  if(steht){fertig.neu=orte(alt);return fertig;}
+  const vorlagen=alt.map(function(x){return x.z;});
+  raus();
+  if(!Array.isArray(t.zeitEntries))t.zeitEntries=[];
+  b.zeilen[e.id]=teile.map(function(s,i){
+    const vor=vorlagen[i]||{};
+    const z=Object.assign({},vor,{date:s.date,von:s.von,bis:s.bis,beschreibung:ziel.text,art:ziel.art,
+      quelle:vor.quelle||(e.hand?'hand':ZEIT_QUELLE_HANDY),uhrStart:_m2MtKennung(s.s,b),tagId:e.id});
+    if(ziel.ohne)z.ohneAuftrag=true;else delete z.ohneAuftrag;
+    if(i>0)delete z.ortStart;
+    if(i<teile.length-1)delete z.ortStopp;
+    t.zeitEntries.push(z);
+    // Mit dem Auftrag kann sich ändern, wozu der Ort passt
+    ['ortStart','ortStopp'].forEach(function(k){
+      if(!z[k]||!z[k].adresse||z[k].passtZuVonHand)return;
+      const o=Object.assign({},z[k]),p=ziel.ohne?null:_ortPasstZu(o.adresse,t.id);
+      if(p)o.passtZu=p;else delete o.passtZu;
+      z[k]=o;
+    });
+    return {t:t,z:z};
+  });
+  betroffen[t.id]=1;
+  // Die Vorlagen bringen ihre Orte mit. Nur was in „Mein Tag“ neuer ist, kommt darüber.
+  orte(b.zeilen[e.id]);
+  fertig.neu=true;
+  return fertig;
+}
+
+// ── Rückmeldung an tag.html: am PC geändert oder gelöscht ──
+function _m2MtStandVon(x,f,karte){
+  const ist=_m2MtIst(x,karte);
+  const s={d:ist.d,von:ist.von,bis:ist.bis,text:ist.text,art:ist.art,ohne:ist.ohne,
+    auf:ist.auf?{i:x.t.id,t:x.t.title||'(ohne Titel)',a:x.t.adresse||''}:null};
+  [['ortStart','os'],['ortStopp','op']].forEach(function(p){
+    const o=x.z[p[0]];
+    if(o&&_m2MtOrtSig(o)!==(f[p[1]]||''))s[p[1]]=_m2MtOrt(o);
+  });
+  return s;
+}
+function _m2MtRueckmeldung(e,f,b,karte){
+  const da=b.zeilen[e.id]||[];
+  if(!da.length){
+    if(!f.weg&&_m2MtAllesWeg(f,b)){f.weg=1;return true;}
+    return false;
+  }
+  const kenn=da.map(function(x){return {i:x.t.id,u:x.z.uhrStart};});
+  let neu=false;
+  if(JSON.stringify(kenn)!==JSON.stringify(f.z||[])){f.z=kenn;neu=true;}
+  // Über Mitternacht geteilte Zeiten bleiben am Handy, wie sie getippt sind
+  if(da.length!==1||!f.w||f.w.n!==1)return neu;
+  const s=_m2MtStandVon(da[0],f,karte),ohneOrte=!s.os&&!s.op;
+  if(!f.stand&&ohneOrte&&_m2MtGleich(Object.assign({n:1},s,{auf:s.auf?s.auf.i:''}),f.w))return neu;
+  const alt=f.stand?Object.assign({},f.stand):null;
+  if(alt)delete alt.t;
+  if(alt&&JSON.stringify(alt)===JSON.stringify(s))return neu;
+  f.stand=Object.assign(s,{t:Date.now()});
+  return true;
+}
+
+// ── Aufträge und Termine für tag.html ──
+function _m2MtListe(karte){
+  const a=[],drin={},termine=[],von=_m2TagIso(0),bis=_m2TagIso(M2_MT_VORAUS);
+  const nimm=function(t,bn,sichtbar){
+    if(!t||!t.id||t.archiviert||drin[t.id]||(karte&&t.id===karte.id))return;
+    drin[t.id]=1;
+    const la=parseFloat(t.lat),lo=parseFloat(t.lon);
+    a.push({i:t.id,t:String(t.title||'(ohne Titel)'),a:String(t.adresse||''),h:String(t.hausverwaltung||''),
+      p:(Number.isFinite(la)&&Number.isFinite(lo))?[la,lo]:null,
+      b:(sichtbar&&!t.spaeterBearbeiten&&((boardTypes&&boardTypes[bn])||'baustelle')==='baustelle')?1:0});
+  };
+  [[boards,true],[_mobileFilteredOut,false]].forEach(function(q){
+    Object.keys(q[0]||{}).forEach(function(bn){
+      if(bn.charAt(0)!=='_'&&Array.isArray(q[0][bn]))q[0][bn].forEach(function(t){nimm(t,bn,q[1]);});
+    });
+  });
+  _m2Alle().forEach(function(x){
+    if(!drin[x.t.id])return;
+    _m2TermineVon(x.t).forEach(function(tm){if(tm.date>=von&&tm.date<=bis)termine.push({i:x.t.id,d:tm.date,von:tm.von||'',bis:tm.bis||''});});
+  });
+  return {a:a,termine:termine};
+}
+function _m2MtListeLegen(karte){
+  if(_m2Mt.liste!==null&&Date.now()-_m2Mt.listeZeit<8000)return false;
+  _m2Mt.listeZeit=Date.now();
+  const l=_m2MtListe(karte),sig=JSON.stringify(l);
+  if(_m2Mt.liste===null){const da=_m2MtLies(M2_MT_LISTE,{})||{};_m2Mt.liste=JSON.stringify({a:da.a||[],termine:da.termine||[]});}
+  if(sig===_m2Mt.liste)return false;
+  if(!_m2MtLege(M2_MT_LISTE,Object.assign({stand:Date.now()},l)))return false;
+  _m2Mt.liste=sig;
+  return true;
+}
+
+// ── Der Takt ──
+// Nur mit frisch geladenen Daten: der alte Stand vom Gerät ist nur zum Ansehen da.
+function _m2MtFrisch(){return !!(tokenValid()&&fileId&&!_mobOfflineActive&&Object.keys(boards||{}).length);}
+function _m2MtStoert(){
+  if(_m2MtImRahmen())return false;
+  const a=document.activeElement;
+  return !!(_m2.blatt||(a&&(['INPUT','TEXTAREA','SELECT'].indexOf(a.tagName)>=0||a.isContentEditable)));
+}
+// Läuft im selben Speicher noch die Uhr von PAM Mobil 2, endet sie dort, wo in „Mein Tag“ Neues begann.
+function _m2MtUhrBeenden(liste,halt){
+  const s=_loadTimerState();
+  if(!s||!s.taskId||!s.startMs)return;
+  const neu=liste.filter(function(e){return !e.weg&&!e.hand&&e.s>s.startMs&&!halt(e);}).sort(function(a,b){return a.s-b.s;})[0];
+  if(neu&&_m2Mt.uhrNein!==s.startMs&&!_stopTimerWithEnd(neu.s,true))_m2Mt.uhrNein=s.startMs;
+}
+function _m2MtTakt(){
+  if(!_m2MtFrisch())return false;
+  const roh=_m2MtLies(M2_MT_EINTRAEGE,null),karte=_m2MtKarte();
+  // Wer „Mein Tag“ hier nie benutzt hat, braucht auch keine Liste
+  if(!roh&&!_m2MtImRahmen())return false;
+  let neu=_m2MtListeLegen(karte);
+  const E=(roh&&Array.isArray(roh.e))?roh.e:[],F=_m2MtLies(M2_MT_FERTIG,{})||{},W=_m2Mt.wartet,jetzt=Date.now();
+  const halt=function(e){const h=roh&&roh.halt;return !!(h&&jetzt<h.bis&&Array.isArray(h.ids)&&h.ids.indexOf(e.id)>=0);};
+  let anders=false,b=null;
+  const bestand=function(){return b||(b=_m2MtBestand());};
+  // 1. Was gesichert ist, wird abgehakt. Fehlt es nach einem Abgleich doch, kommt es gleich noch einmal dran.
+  const abhaken=function(){
+    if(dirty||_mobSaving||!Object.keys(W).length)return;
+    b=null;
+    Object.keys(W).forEach(function(id){
+      const x=W[id],da=(bestand().zeilen[id]||[]);
+      delete W[id];
+      const kenn=da.map(function(y){return {i:y.t.id,u:y.z.uhrStart};});
+      let weg=x.weg;
+      if(x.soll>0&&da.length!==x.soll){
+        if(da.length||!_m2MtAllesWeg({z:x.z},bestand()))return;
+        weg=1;
+      }
+      if(x.soll===0&&da.length)return;
+      F[id]={nr:x.nr,z:kenn.length?kenn:(weg?x.z||[]:[]),t:Date.now(),w:x.w,os:x.os||'',op:x.op||''};
+      if(weg)F[id].weg=1;
+      anders=true;
+    });
+  };
+  abhaken();
+  // 2. Neues eintragen
+  if(E.length&&!_m2MtStoert()){
+    const betroffen={};
+    let geaendert=false;
+    _m2MtUhrBeenden(E,halt);
+    E.forEach(function(e){
+      if(!e||!e.id||!(e.e||e.weg)||W[e.id]||halt(e)||(F[e.id]&&F[e.id].nr===e.nr))return;
+      let r=null;
+      try{r=_m2MtEintragen(e,F[e.id],bestand(),karte,betroffen);}
+      catch(err){console.warn('[Mein Tag] eintragen:',err);b=null;return;}
+      if(!r)return;
+      r.z=(bestand().zeilen[e.id]||[]).map(function(y){return {i:y.t.id,u:y.z.uhrStart};});
+      if(!r.z.length&&r.weg)r.z=(F[e.id]&&F[e.id].z)||[];
+      W[e.id]=r;
+      if(r.neu)geaendert=true;
+    });
+    if(geaendert){forceSave();_m2MtNachzeichnen(betroffen);}
+    abhaken();
+  }
+  // 3. Was sich am PC geändert hat
+  if(!dirty&&!_mobSaving)E.forEach(function(e){
+    const f=e&&F[e.id];
+    if(!f||f.nr!==e.nr||e.weg||W[e.id])return;
+    if(_m2MtRueckmeldung(e,f,bestand(),karte))anders=true;
+  });
+  // 4. Vermerke zu Einträgen, die es am Gerät nicht mehr gibt
+  Object.keys(F).forEach(function(id){if(!E.some(function(e){return e&&e.id===id;})){delete F[id];anders=true;}});
+  if(anders&&_m2MtLege(M2_MT_FERTIG,F))neu=true;
+  _m2Mt.fehlt=karte?null:'karte';
+  return neu;
+}
+function _m2MtNachzeichnen(betroffen){
+  if(_m2MtImRahmen())return;
+  try{
+    if(currentTaskId){const t=findTaskById(currentTaskId);if(t&&betroffen[t.id])renderDetail(t);}
+    else renderList();
+  }catch(e){console.warn('[Mein Tag] zeichnen:',e);}
+}
+
+// ── Im unsichtbaren Rahmen ──
+function _m2MtSag(st,immer){
+  const sig=st+'|'+(_m2Mt.fehlt||'');
+  if(!immer&&sig===_m2Mt.stand)return;
+  _m2Mt.stand=sig;
+  const x={m2tag:'stand',st:st};
+  if(_m2Mt.fehlt)x.fehlt=_m2Mt.fehlt;
+  try{window.parent.postMessage(x,location.origin);}catch(e){console.warn('[Mein Tag] melden:',e);}
+}
+function _m2MtZustand(){
+  if(navigator.onLine===false){_m2Mt.seit=Date.now();return 'offline';}
+  if(_m2MtFrisch()){_m2Mt.seit=Date.now();_m2Mt.anmelden=false;return 'bereit';}
+  const alter=Date.now()-_m2Mt.seit;
+  if(!tokenValid()){
+    let dauer='';try{dauer=localStorage.getItem('pam_gdrive_refresh_token')||localStorage.getItem(HANDOFF_CODE_KEY)||'';}catch(e){}
+    if((_m2Mt.anmelden||!dauer)&&alter>8000)return 'anmelden';
+  }
+  return alter>30000?'fehler':'laedt';
+}
+function _m2MtRahmenTakt(){
+  let neu=false;
+  try{neu=_m2MtTakt();}catch(e){console.warn('[Mein Tag] Takt:',e);}
+  _m2MtSag(_m2MtZustand(),neu);
+}
+// Im Rahmen sieht niemand etwas: nichts zeichnen, nichts fragen, keine Bilder laden.
+function _m2MtRahmenAn(){
+  const nix=function(){},spaeter=function(){return Promise.resolve();};
+  renderList=nix;renderHeuteMobil=nix;renderBoardBar=nix;renderDetail=nix;switchMobView=nix;
+  _checkLongRunningTimer=nix;_fotoPreloadNeue=nix;_mobUpdateHinweis=nix;toast=nix;
+  _mobRetryPendingUploads=spaeter;_ladeArtikel=spaeter;
+  showLogin=function(){_m2Mt.anmelden=true;};
+  _showMobDriveWarnBanner=function(){_m2Mt.anmelden=true;};
+  // Zwei Geräte haben im selben Moment gespeichert: noch einmal abgleichen und dann sichern
+  _showETagConflictDialog=function(nochmal){
+    if(++_m2Mt.konflikte>20)return;
+    setTimeout(function(){Promise.resolve(nochmal()).catch(function(e){console.warn('[Mein Tag] Abgleich:',e);});},1200);
+  };
+  window.alert=nix;window.confirm=function(){return false;};window.prompt=function(){return null;};
+  window.addEventListener('message',function(ev){
+    if(ev.source===window.parent&&ev.origin===location.origin&&ev.data&&ev.data.m2tag==='los')_m2MtRahmenTakt();
+  });
+  setInterval(_m2MtRahmenTakt,1500);
+}
+// ── Im eigenen Fenster ──
+// Anmelden geht nur hier. Kam die Bitte dazu aus „Mein Tag“, geht es danach von selbst dorthin zurück.
+function _m2MtRueckkehr(){
+  let seit=0;
+  try{seit=Number(localStorage.getItem(M2_MT_RUECK))||0;}catch(e){}
+  if(!seit)return false;
+  const alt=Date.now()-seit>M2_MT_RUECK_MS;
+  if(!tokenValid())_m2Mt.tokenSeit=0;else if(!_m2Mt.tokenSeit)_m2Mt.tokenSeit=Date.now();
+  // Erst gehen, wenn auch die Dauer-Anmeldung abgelegt ist. Kommt keine, reichen ein paar Sekunden.
+  let dauer='';try{dauer=localStorage.getItem('pam_gdrive_refresh_token')||'';}catch(e){}
+  if(!alt&&!(tokenValid()&&(dauer||Date.now()-_m2Mt.tokenSeit>10000)))return false;
+  try{localStorage.removeItem(M2_MT_RUECK);}catch(e){}
+  if(alt)return false;
+  location.replace('./tag.html');
+  return true;
+}
+function _m2MtFensterAn(){
+  setInterval(_m2MtRueckkehr,1000);
+  setInterval(function(){
+    if(document.visibilityState==='hidden')return;
+    try{_m2MtTakt();}catch(e){console.warn('[Mein Tag] Takt:',e);}
+  },10000);
+}
+
 _m2Init();
 
 // ══ START ══

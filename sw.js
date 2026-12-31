@@ -1,7 +1,7 @@
 ﻿// Service Worker - PAM Mobil 2
 // Google-APIs werden NIEMALS gecacht.
 
-const CACHE_NAME = 'pam-mobil2-v622';
+const CACHE_NAME = 'pam-mobil2-v623';
 // Unter derselben Adresse laufen weitere Apps mit eigenem Service Worker. Alles, was
 // diese App im Zwischenspeicher ablegt, beginnt mit diesem Vorsatz - und nur solche
 // Eintraege fasst sie an (muss zu MOB_PAKET_VOR in index.html passen).
@@ -38,6 +38,11 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './artikel.json',
+  // „Mein Tag“: das eigene Symbol, muss auch ohne Empfang starten
+  './tag.html',
+  './tag-manifest.json',
+  './tag-192.png',
+  './tag-512.png',
 ];
 
 self.addEventListener('install', e => {

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org; img-src 'self' data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181a" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./tag-manifest.json">
+<link rel="apple-touch-icon" href="./tag-192.png">
+<link rel="icon" href="./tag-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mein Tag">
+<title>Mein Tag</title>
+<script>
+// ── EIGENER GERÄTESPEICHER ──────────────────────────────────────────────────
+// Unter derselben Adresse laufen weitere Apps. Für den Browser haben alle zusammen
+// EINEN Gerätespeicher: dieselben Merkplätze, dieselben Datenbanken. Ohne Trennung
+// würden zwei Apps dieselbe Anmeldung, dieselben Einstellungen und dieselben noch
+// nicht hochgeladenen Fotos anfassen.
+// Diese Schicht stellt allem, was DIESE App im Gerät ablegt, einen eigenen Vorsatz
+// voran. Sie muss vor jedem anderen Skript stehen – auch vor den eingebetteten
+// Bibliotheken und vor formulare.js, die dadurch unverändert bleiben können.
+// Nicht erfasst (und deshalb an Ort und Stelle angepasst): die Zwischenspeicher
+// des Hintergrund-Laders (eigene Namen in sw.js und bei MOB_PAKET_VOR).
+(function(){
+  var VOR='m2_';
+  window._m2Vorsatz=VOR;
+  window._m2Schluessel=function(){return [];};
+  // 1) Merkplätze (localStorage, sessionStorage)
+  try{
+    var S=window.Storage&&window.Storage.prototype;
+    if(S){
+      var rGet=S.getItem,rSet=S.setItem,rDel=S.removeItem,rKey=S.key;
+      var lenD=Object.getOwnPropertyDescriptor(S,'length');
+      var rLen=function(st){return (lenD&&lenD.get)?lenD.get.call(st):0;};
+      // nur die eigenen Namen, ohne Vorsatz
+      var eigene=function(st){
+        var a=[],n=rLen(st),i,k;
+        for(i=0;i<n;i++){k=rKey.call(st,i);if(typeof k==='string'&&k.indexOf(VOR)===0)a.push(k.slice(VOR.length));}
+        return a;
+      };
+      S.getItem=function(k){return rGet.call(this,VOR+k);};
+      S.setItem=function(k,v){return rSet.call(this,VOR+k,v);};
+      S.removeItem=function(k){return rDel.call(this,VOR+k);};
+      S.key=function(i){var a=eigene(this);i=Number(i);return (i>=0&&i<a.length)?a[i]:null;};
+      // ⛔ clear() löscht nur das Eigene – sonst wären die anderen Apps mit abgemeldet
+      S.clear=function(){var st=this;eigene(st).forEach(function(k){rDel.call(st,VOR+k);});};
+      if(lenD&&lenD.get){
+        try{Object.defineProperty(S,'length',{configurable:true,enumerable:true,get:function(){return eigene(this).length;}});}catch(e){}
+      }
+      // Ersatz für Object.keys(localStorage): das liefert die ROHEN Namen aller Apps
+      window._m2Schluessel=function(){try{return eigene(window.localStorage);}catch(e){return [];}};
+    }
+  }catch(e){try{console.warn('[Speicher] Merkplätze:',e);}catch(e2){}}
+  // 2) Datenbanken (IndexedDB)
+  try{
+    var I=window.IDBFactory&&window.IDBFactory.prototype;
+    if(I){
+      var rOpen=I.open,rWeg=I.deleteDatabase,rListe=I.databases;
+      I.open=function(name,version){
+        return arguments.length>1?rOpen.call(this,VOR+name,version):rOpen.call(this,VOR+name);
+      };
+      I.deleteDatabase=function(name){return rWeg.call(this,VOR+name);};
+      if(typeof rListe==='function'){
+        I.databases=function(){
+          return rListe.call(this).then(function(liste){
+            return (liste||[]).filter(function(d){return d&&typeof d.name==='string'&&d.name.indexOf(VOR)===0;})
+              .map(function(d){return {name:d.name.slice(VOR.length),version:d.version};});
+          });
+        };
+      }
+    }
+  }catch(e){try{console.warn('[Speicher] Datenbanken:',e);}catch(e2){}}
+  // 3) Meldungen „in einem anderen Fenster hat sich ein Merkplatz geändert“.
+  // Sie kommen für ALLE Apps der Adresse an. Fremde werden hier angehalten, eigene
+  // bekommen ihren Namen ohne Vorsatz – so sehen die Empfänger weiter unten dasselbe
+  // wie beim Lesen. Dieser Empfänger ist der erste, weil dieses Skript das erste ist.
+  try{
+    window.addEventListener('storage',function(e){
+      try{
+        var k=e.key;
+        if(typeof k==='string'&&k.indexOf(VOR)===0){
+          Object.defineProperty(e,'key',{configurable:true,value:k.slice(VOR.length)});
+          return;
+        }
+        e.stopImmediatePropagation();
+      }catch(err){}
+    },true);
+  }catch(e){}
+})();
+</script>
+<style>
+:root{--b:#fff;--p:#f1f2ef;--i:#101314;--l:#2a3338;--l2:#9aa3a7;--m:#3b4448;--g:#ffd21f;--d:#232c31;--dt:#fff;--z:1;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--b:#14181a;--p:#22292d;--i:#f5f6f3;--l:#8f9aa0;--l2:#4d585e;--m:#cbd2d5;--d:#2d373c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--b)}
+body{margin:0;background:var(--b);color:var(--i);font:calc(18px*var(--z))/1.3 -apple-system,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow-wrap:anywhere}
+#seite{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+#seite.mitunten{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+#seite.mitunten2{padding-bottom:calc(env(safe-area-inset-bottom) + 130px + 48px*var(--z))}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;width:26px;height:26px}
+button{font:inherit;color:inherit;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b7de0;outline-offset:2px}
+button:active{filter:brightness(.88)}
+.kopf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-weight:600;margin:0 0 10px;color:var(--m)}
+.kopf span{display:flex;align-items:center;gap:6px}.kopf svg{width:21px;height:21px}
+.kopf .wart{color:var(--i);font-weight:800}
+.lauf{background:var(--d);color:var(--dt);border-radius:16px;padding:14px 16px 15px;margin-bottom:10px}
+.lauf b{display:block;font-size:calc(29px*var(--z));line-height:1.12;font-weight:800}
+.lauf em{display:block;font-style:normal;font-size:calc(20px*var(--z));line-height:1.25;margin-top:5px}
+.lauf small{display:block;font-size:calc(20px*var(--z));margin-top:6px;font-weight:700;color:var(--g)}
+.lauf .oa{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:2px solid #9aa3a7;border-radius:12px;padding:6px 12px;font-size:calc(19px*var(--z));line-height:1.2;font-weight:700;background:none;color:inherit;text-align:left}.lauf .oa svg{width:24px;height:24px}
+.kn{display:flex;align-items:center;gap:16px;width:100%;min-height:74px;border:2px solid var(--l);border-radius:16px;padding:10px 18px;margin:0 0 10px;font-size:calc(24px*var(--z));line-height:1.15;font-weight:800;background:var(--b);color:var(--i);text-align:left}
+.kn svg{width:32px;height:32px}
+.gross .kn{min-height:132px;font-size:calc(31px*var(--z))}.gross .kn svg{width:46px;height:46px}
+.kn.ge{background:var(--g);color:#111;border-color:#111}
+.kn.an{min-height:96px;font-size:min(calc(30px*var(--z)),40px);gap:12px;padding:10px 14px}.kn.an svg{width:40px;height:40px}
+.kn.fe{background:var(--p)}
+.kn.fl{min-height:56px;font-size:calc(20px*var(--z));font-weight:700;justify-content:center;text-align:center}.kn.fl svg{width:26px;height:26px}
+.kn.ohne{visibility:hidden}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(150px*var(--z)),1fr));gap:10px;margin-bottom:14px}.zwei .kn{margin:0;min-height:64px;font-size:calc(21px*var(--z));padding:8px 12px;gap:10px}.zwei .kn svg{width:28px;height:28px}
+h1{font-size:calc(27px*var(--z));line-height:1.15;margin:4px 0 12px;font-weight:800}
+h2{font-size:calc(21px*var(--z));margin:18px 0 6px;font-weight:800;line-height:1.2}
+p{margin:4px 0 12px}
+.li{display:block;width:100%;min-height:74px;padding:12px 34px 12px 0;border:0;border-top:2px solid var(--l2);position:relative;background:none;text-align:left}
+.li.kurz{min-height:58px;padding-top:15px}
+.li b{display:block;font-size:calc(21px*var(--z));line-height:1.2;font-weight:800}.li small{display:block;font-size:calc(18px*var(--z));color:var(--m);margin-top:3px}
+.li .t{font-size:calc(18px*var(--z));font-weight:700;display:block;margin-bottom:2px}
+.li .o{display:flex;align-items:flex-start;gap:6px;color:var(--i)}.li .o svg{width:21px;height:21px;margin-top:1px}
+.li>svg{position:absolute;right:0;top:50%;margin-top:-13px}
+.nachl{height:12px}
+.fe2{display:block;margin:0 0 12px;font-weight:700;font-size:calc(19px*var(--z))}
+.fe2 small{display:block;font-weight:500;font-size:calc(17px*var(--z));color:var(--m);margin-top:4px}
+.fd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:2px solid var(--l);border-radius:14px;min-height:60px;padding:10px 16px;font-size:calc(24px*var(--z));line-height:1.2;margin:4px 0 0;font-weight:600;background:var(--b);color:var(--i);text-align:left;font-family:inherit;-webkit-appearance:none;appearance:none}
+input.fd{min-width:0}input.fd::-webkit-date-and-time-value{text-align:left}
+.fd svg{width:24px;height:24px}.fd .leerf,.fd::placeholder{color:var(--m);font-weight:500;opacity:1}
+.fe2>span.wahl{display:block;position:relative}.wahl svg{position:absolute;right:16px;top:50%;margin-top:-10px;width:24px;height:24px;transform:rotate(90deg);pointer-events:none}
+.frage{border:3px solid var(--i);border-radius:16px;padding:14px 16px 6px;margin-bottom:12px}.frage p{margin:0 0 10px;font-size:calc(20px*var(--z))}.frage p b{font-weight:800}
+.fehl{border-left:6px solid #c62828;padding:6px 12px;font-weight:700}
+.unten{position:fixed;left:0;right:0;bottom:0;background:var(--b);border-top:2px solid var(--l);padding:10px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px)}
+.unten>div{max-width:608px;margin:0 auto}.unten .kn{margin:0}.unten .kn+.kn{margin-top:8px}
+.schrift{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;color:var(--m);font-weight:600}.schrift div{display:flex;gap:10px}.schrift button{min-width:56px;min-height:48px;border:2px solid var(--l2);border-radius:12px;background:var(--b);color:var(--i);font-weight:800;font-size:20px}
+.rahmen{position:fixed;left:0;top:0;width:360px;height:480px;border:0;opacity:0;pointer-events:none;z-index:-1;visibility:hidden}
+</style>
+</head>
+<body>
+<main id="seite"></main>
+<script>
+// ══ MEIN TAG: eine kleine Seite nur zum Aufzeichnen ══
+// Fahrt, Baustelle und „Etwas anderes“ starten sofort beim Antippen. Jeder Tipp wird zuerst
+// auf dem Gerät gesichert. In die gemeinsame Datei trägt ihn PAM Mobil 2 ein, das dafür
+// unsichtbar in einem Rahmen läuft. Diese Seite redet selbst nie mit Google.
+//
+// Drei Merkplätze, jeder hat genau EINEN Schreiber:
+//   pam2_tag         schreibt nur diese Seite:  die Einträge
+//   pam2_tag_fertig  schreibt nur PAM Mobil 2:  was davon eingetragen ist
+//   pam2_tag_liste   schreibt nur PAM Mobil 2:  Aufträge und Termine zum Erkennen und Suchen
+const NAH_M=20, WEIT_M=100;        // bis wohin ein Auftrag als „hier“ gilt, in Metern
+const ZIEL_M=20, WARTEN_MS=12000;  // Messung: so genau soll sie werden, so lange wird gewartet
+const ZURUECK_MS=15000;            // so lange lässt sich ein Fehlgriff zurücknehmen
+const VERGESSEN_STD=6;             // seit gestern und länger als das: Feierabend wurde vergessen
+const RUHE_MS=3000;                // so lange nach dem letzten Tipp wird PAM Mobil 2 geladen
+const BEHALTEN_TAGE=3;
+const TAG_KEY='pam2_tag', TAG_FERTIG='pam2_tag_fertig', TAG_LISTE='pam2_tag_liste';
+const TAG_RUECK='pam2_tag_rueck', TAG_PUNKTE='pam2_tag_punkte', TAG_SCHRIFT='pam2_tag_schrift';
+const ARTEN=[['arbeit','Arbeit'],['fahrt','Fahrt'],['ruesten','Rüsten'],['buero','Büro']];
+const WAHLEN={buero:['Büro','buero'],material:['Material','ruesten'],telefon:['Telefon','buero']};
+
+// ── Kleine Helfer ──
+function $(id){return document.getElementById(id);}
+function H(s){return String(s==null?'':s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;');}
+function kopie(x){return x==null?x:JSON.parse(JSON.stringify(x));}
+function lies(k,sonst){try{const x=JSON.parse(localStorage.getItem(k)||'null');return x==null?sonst:x;}catch(e){return sonst;}}
+function lege(k,x){try{localStorage.setItem(k,typeof x==='string'?x:JSON.stringify(x));return true;}catch(e){console.warn('[Mein Tag] sichern:',e);return false;}}
+function p2(n){return String(n).padStart(2,'0');}
+function tagIso(ms){const d=new Date(ms);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function hm(ms){const d=new Date(ms);return d.getHours()+':'+p2(d.getMinutes());}
+function hm2(ms){const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes());}
+function tagAnfang(ms){const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime();}
+function msVon(iso,zeit,plusTage){
+  const a=String(iso).split('-').map(Number),b=String(zeit).split(':').map(Number);
+  return new Date(a[0],a[1]-1,a[2]+(plusTage||0),b[0],b[1]).getTime();
+}
+function minuten(ms){return Math.floor(ms/60000);}
+function dauer(von,bis){
+  const m=Math.max(0,minuten(bis)-minuten(von)),h=Math.floor(m/60),r=m%60;
+  if(!m)return 'unter 1 Minute';
+  if(!h)return r===1?'1 Minute':(r+' Minuten');
+  return h+' Std.'+(r?(' '+r+' Min.'):'');
+}
+const WTAG=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MONAT=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function datumWort(ms){const d=new Date(ms);return WTAG[d.getDay()]+', '+d.getDate()+'. '+MONAT[d.getMonth()];}
+function strasse(a){return String(a||'').split(',')[0].trim();}
+function ohnePlz(a){return String(a||'').replace(/\b\d{5}\s+/g,'').trim();}
+
+// ── Adressen vergleichen und Entfernung: dieselben Regeln wie in PAM Mobil 2 ──
+function _pamFlach(s){
+  return String(s==null?'':s).toLowerCase()
+    .replace(/ß/g,'ss')
+    .replace(/stra(?:ss|s)e/g,'str')
+    .replace(/[^a-z0-9äöü]/g,'');
+}
+function _ortPlz(adr){const m=/\b(\d{5})\b/.exec(String(adr||''));return m?m[1]:'';}
+function _ortAdrTeile(adr){
+  const s=String(adr||'').split(/\b\d{5}\b/)[0];
+  const i=s.search(/\d/);
+  if(i<=0)return null;
+  const name=_pamFlach(s.slice(0,i));
+  if(!name)return null;
+  const nummern=[];let basis='';
+  const teile=s.slice(i).split(/\s*(?:[,;\/&+]|\bund\b|\bu\.)\s*/i);
+  for(let j=0;j<teile.length;j++){
+    const t=teile[j].trim();
+    if(!t)continue;
+    let m=/^(\d+)\s*[-–]\s*(\d+)$/.exec(t);
+    if(m){const a=+m[1],b=+m[2];if(b>a&&b-a<=30){for(let n=a;n<=b;n++)nummern.push(String(n));basis=m[2];continue;}break;}
+    m=/^(\d+)\s*_?\s*([a-z])?$/i.exec(t);
+    if(m){basis=m[1];nummern.push(m[1]+(m[2]?m[2].toLowerCase():''));continue;}
+    m=/^([a-z])$/i.exec(t);
+    if(m&&basis){nummern.push(basis+m[1].toLowerCase());continue;}
+    break;
+  }
+  return nummern.length?{name:name,nummern:nummern}:null;
+}
+function _tagMeter(a,b){
+  const r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r;
+  const x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*6371000*Math.asin(Math.sqrt(x));
+}
+
+// ── Was auf dem Gerät liegt ──
+let D=tagLesen(), speicherFehler=false;
+function tagLesen(){
+  const x=lies(TAG_KEY,null);
+  return (x&&Array.isArray(x.e))?x:{v:1,e:[],lauf:null,halt:null,rueck:null};
+}
+function sichern(){speicherFehler=!lege(TAG_KEY,D);return !speicherFehler;}
+function fertig(){return lies(TAG_FERTIG,{})||{};}
+let listeRoh=null,listeDa={a:[],termine:[],leer:true};
+function liste(){
+  let roh='';
+  try{roh=localStorage.getItem(TAG_LISTE)||'';}catch(e){}
+  if(roh!==listeRoh){
+    listeRoh=roh;
+    let l=null;
+    try{l=JSON.parse(roh||'null');}catch(e){}
+    listeDa=(l&&Array.isArray(l.a))?l:{a:[],termine:[],leer:true};
+  }
+  return listeDa;
+}
+function eintrag(id){return D.e.filter(function(e){return e.id===id;})[0]||null;}
+function istVergessen(e,jetzt){return !!e&&!e.e&&!e.weg&&e.s<tagAnfang(jetzt)&&jetzt-e.s>=VERGESSEN_STD*3600000;}
+function laufend(jetzt){
+  const e=D.lauf?eintrag(D.lauf):null;
+  return (e&&!e.e&&!e.weg&&!istVergessen(e,jetzt||Date.now()))?e:null;
+}
+function vergessene(jetzt){return D.e.filter(function(e){return istVergessen(e,jetzt);}).sort(function(a,b){return a.s-b.s;});}
+// Beendetes und Gelöschtes, das noch nicht in der gemeinsamen Datei steht
+function offeneZahl(f){return D.e.filter(function(e){return (e.e||e.weg)&&((f[e.id]||{}).nr!==e.nr);}).length;}
+
+// ── Worte für einen Eintrag ──
+function zielWort(z){return strasse(z.a)||z.t;}
+function artVon(e){return e.art||(e.k==='fahrt'?'fahrt':'arbeit');}
+function artWort(a){const x=ARTEN.filter(function(y){return y[0]===a;})[0];return x?x[1]:'Arbeit';}
+function textVon(e){
+  if(e.was)return e.was;
+  if(e.k==='fahrt')return 'Fahrt'+(e.ziel?(' nach '+zielWort(e.ziel)):'');
+  if(e.k==='baustelle')return 'Baustelle';
+  const a=artVon(e);
+  return a==='arbeit'?'Etwas anderes':artWort(a);
+}
+function titelVon(e){
+  if(e.k!=='baustelle')return textVon(e);
+  return e.auf?(e.was||e.auf.t):((e.was||'Baustelle')+', Auftrag fehlt');
+}
+function ortDa(o){return !!(o&&!o.fehler&&!o.entfernt);}
+function ortZeile(e){
+  if(ortDa(e.os)){
+    if(e.os.adresse)return (e.k==='fahrt'?'ab ':'')+ohnePlz(e.os.adresse);
+    return 'Ort gemessen, Adresse kommt mit Empfang';
+  }
+  return MESSEN[e.id]?'Standort wird gemessen':'Ort fehlt';
+}
+
+// ── Standort erkennen ──
+// 1. genaue Adresse, 2. bis 20 Meter, 3. bis 100 Meter. Auf jeder Stufe geht ein Termin von heute
+// vor. Passen mehrere gleich gut, bleibt der Auftrag offen, und die Zeit läuft trotzdem.
+function passende(ort,kand){
+  const ich=_ortAdrTeile(ort.adresse),plz=_ortPlz(ort.adresse);
+  const gleich=!ich?[]:kand.filter(function(k){
+    const a=_ortAdrTeile(k.adr);
+    if(!a||a.name!==ich.name||!ich.nummern.some(function(n){return a.nummern.indexOf(n)>=0;}))return false;
+    const kp=_ortPlz(k.adr);
+    return !plz||!kp||plz===kp;
+  });
+  if(gleich.length)return gleich;
+  // Zu ungenau gemessen oder von Hand eingetragen: dann zählt nur die Adresse
+  if(ort.lat==null||ort.lon==null||!(ort.acc<=WEIT_M))return [];
+  const bis=function(m){return kand.filter(function(k){return k.p&&_tagMeter(ort,k.p)<=m;});};
+  const nah=bis(NAH_M);
+  return nah.length?nah:bis(WEIT_M);
+}
+function erkenne(ort,kand){
+  if(!ort||ort.fehler||ort.entfernt)return null;
+  const l=passende(ort,kand),h=l.filter(function(k){return k.heute;});
+  if(h.length)return h.length===1?h[0].t:null;
+  return l.length===1?l[0].t:null;
+}
+function punktVon(x){
+  if(x.p)return {lat:x.p[0],lon:x.p[1]};
+  const p=(lies(TAG_PUNKTE,{})||{})[x.a];
+  return (p&&p.p&&p.g)?{lat:p.p[0],lon:p.p[1]}:null;
+}
+function kandidaten(tag){
+  const l=liste(),heute={};
+  (l.termine||[]).forEach(function(x){if(x.d===tag)heute[x.i]=1;});
+  return l.a.filter(function(x){return x.b||heute[x.i];}).map(function(x){return {t:x.i,adr:x.a,p:punktVon(x),heute:!!heute[x.i]};});
+}
+function auftrag(id){const x=liste().a.filter(function(y){return y.i===id;})[0];return x?{i:x.i,t:x.t,a:x.a||''}:null;}
+function termineAm(tag){
+  const l=liste();
+  return (l.termine||[]).filter(function(x){return x.d===tag;}).map(function(x){
+    const a=l.a.filter(function(y){return y.i===x.i;})[0];
+    return a?{i:a.i,t:a.t,a:a.a||'',von:x.von||'',bis:x.bis||'',p:punktVon(a)}:null;
+  }).filter(Boolean).sort(function(a,b){return (a.von||'99')<(b.von||'99')?-1:1;});
+}
+// Die Fahrt, die genau dort endet, wo diese Baustellen-Zeit beginnt, bekommt ihr Ziel von ihr.
+function setzeAuftrag(e,auf,von){
+  const alt=e.auf;
+  e.auf=auf;e.aufVon=von;e.nr++;
+  if(e.k!=='baustelle')return;
+  const f=D.e.filter(function(x){return x.k==='fahrt'&&!x.weg&&x.e===e.s;})[0];
+  if(f&&(!f.ziel||(alt&&f.ziel.i===alt.i))){
+    if((f.ziel||{}).i!==(auf||{}).i){f.ziel=auf;f.nr++;}
+  }
+}
+function erkenneFuer(e){
+  if(!e||e.weg||e.k!=='baustelle'||e.auf||e.aufVon||!ortDa(e.os))return false;
+  const id=erkenne(e.os,kandidaten(tagIso(e.s))),a=id?auftrag(id):null;
+  if(!a)return false;
+  setzeAuftrag(e,a,'ort');
+  return true;
+}
+function erkenneAlle(){
+  const grenze=Date.now()-BEHALTEN_TAGE*86400000;
+  let neu=0;
+  D.e.forEach(function(e){if(e.s>=grenze&&erkenneFuer(e))neu++;});
+  if(neu)sichern();
+  return neu;
+}
+
+// ── Starten, beenden, zurücknehmen ──
+function neuerEintrag(k,ms){
+  let n=ms;
+  while(eintrag('t'+n))n++;
+  return {id:'t'+n,k:k,art:'',s:ms,e:null,was:'',auf:null,aufVon:'',ziel:null,os:null,op:null,nr:1};
+}
+function merkeZurueck(neuId,vor){
+  const bis=Date.now()+ZURUECK_MS;
+  D.rueck={bis:bis,neu:neuId||'',alt:vor};
+  // So lange bleiben genau diese Einträge auf dem Gerät. Ältere dürfen schon eingetragen werden.
+  D.halt={bis:bis,ids:[neuId,vor&&vor.id].filter(Boolean)};
+}
+function beende(ms){
+  const l=laufend(ms);
+  if(!l)return null;
+  const vor=kopie(l);
+  l.e=Math.max(ms,l.s);l.nr++;
+  D.lauf=null;
+  return vor;
+}
+function starte(k,ms){
+  const vor=beende(ms);
+  const e=neuerEintrag(k,vor?Math.max(ms,vor.s):ms);
+  D.e.push(e);D.lauf=e.id;
+  merkeZurueck(e.id,vor);
+  sichern();
+  messe(vor?vor.id:'',e.id,e.s);
+  return {vor:vor,neu:e};
+}
+function feierabend(ms){
+  const vor=beende(ms);
+  if(!vor)return;
+  merkeZurueck('',vor);
+  sichern();
+  messe(vor.id,'',eintrag(vor.id).e);
+}
+function angekommen(ms){
+  const l=laufend(ms),ziel=l&&l.k==='fahrt'?l.ziel:null;
+  const r=starte('baustelle',ms);
+  if(ziel){r.neu.auf=kopie(ziel);r.neu.aufVon='ziel';sichern();}
+}
+function nimmZurueck(){
+  const r=D.rueck;
+  if(!r||Date.now()>r.bis)return;
+  D.e=D.e.filter(function(e){return e.id!==r.neu;});
+  if(r.alt){
+    // Seine Nummer steigt weiter, damit der frühere Stand nirgends als der neue gilt
+    const jetzt=eintrag(r.alt.id),nr=Math.max(r.alt.nr,(jetzt&&jetzt.nr)||0)+1;
+    D.e=D.e.map(function(e){return e.id===r.alt.id?Object.assign(kopie(r.alt),{nr:nr,os:e.os,auf:e.auf,aufVon:e.aufVon}):e;});
+    D.lauf=r.alt.id;
+  }
+  D.rueck=null;D.halt=null;
+  sichern();
+}
+
+// ── Messen: nur beim Tippen, nie dazwischen ──
+const MESSEN={};
+function genauePosition(){
+  return new Promise(function(gut,schlecht){
+    if(!navigator.geolocation){schlecht({code:0});return;}
+    let best=null,fertigJa=false,wid=null,uhr=null;
+    // Schläft das Gerät gleich nach dem Tipp ein, käme die Messung erst beim Aufwachen, womöglich
+    // an einem ganz anderen Ort. So spät zählt sie nicht mehr.
+    const beginn=Date.now(),zuSpaet=function(){return Date.now()-beginn>WARTEN_MS+3000;};
+    const ende=function(pos,err){
+      if(fertigJa)return;
+      fertigJa=true;
+      if(wid!==null){try{navigator.geolocation.clearWatch(wid);}catch(e){}}
+      clearTimeout(uhr);
+      if(pos)gut(pos);else schlecht(err||{code:3});
+    };
+    try{
+      wid=navigator.geolocation.watchPosition(function(pos){
+        if(zuSpaet()){ende(best,{code:3});return;}
+        if(!best||pos.coords.accuracy<best.coords.accuracy)best=pos;
+        if(pos.coords.accuracy<=ZIEL_M)ende(pos);
+      },function(err){
+        if(err&&err.code===1)ende(null,err);
+        else if(!best&&err&&err.code===2)ende(null,err);
+      },{enableHighAccuracy:true,maximumAge:0,timeout:WARTEN_MS});
+    }catch(e){schlecht({code:2});return;}
+    uhr=setTimeout(function(){ende(best,{code:3});},WARTEN_MS);
+  });
+}
+function messFehler(err){return ({0:'kein GPS',1:'Zugriff verweigert',2:'nicht verfügbar',3:'Zeitüberschreitung'})[err&&err.code]||'nicht verfügbar';}
+async function ortMessen(ms){
+  const zeit=new Date(ms).toISOString();
+  try{
+    const p=await genauePosition();
+    return {lat:Math.round(p.coords.latitude*1e6)/1e6,lon:Math.round(p.coords.longitude*1e6)/1e6,acc:Math.round(p.coords.accuracy||0),zeit:zeit};
+  }catch(err){return {fehler:messFehler(err),zeit:zeit};}
+}
+// Eine Messung gilt für das Ende des Vorigen und den Anfang des Neuen.
+async function messe(endeId,startId,ms){
+  [endeId,startId].forEach(function(id){if(id)MESSEN[id]=(MESSEN[id]||0)+1;});
+  const ablegen=function(o){
+    const s=startId?eintrag(startId):null,p=endeId?eintrag(endeId):null;
+    if(s&&!(s.os&&s.os.vonHand)){s.os=kopie(o);s.nr++;}
+    // Wurde der Tipp zurückgenommen, läuft der alte Eintrag weiter und hat noch kein Ende
+    if(p&&p.e===ms&&!(p.op&&p.op.vonHand)){p.op=kopie(o);p.nr++;}
+    sichern();
+  };
+  let o=await ortMessen(ms);
+  ablegen(o);
+  if(!o.fehler){
+    zeichneStart();
+    const a=await adresseZu(o.lat,o.lon);
+    if(a){o.adresse=a;o.adresseGemessen=a;ablegen(o);}
+  }
+  [endeId,startId].forEach(function(id){if(id&&!(--MESSEN[id]))delete MESSEN[id];});
+  if(startId&&erkenneFuer(eintrag(startId)))sichern();
+  zeichneStart();
+}
+
+// ── Adressen nachschlagen ──
+async function holeJson(url){
+  const ab=new AbortController(),uhr=setTimeout(function(){ab.abort();},8000);
+  try{
+    const r=await fetch(url,{signal:ab.signal,headers:{'Accept':'application/json'}});
+    return r.ok?await r.json():null;
+  }catch(e){return null;}
+  finally{clearTimeout(uhr);}
+}
+function photonAdresse(p){
+  const istStrasse=(p.type==='street'||p.osm_key==='highway');
+  const str=[p.street||((p.housenumber||istStrasse)?(p.name||''):''),p.housenumber].filter(Boolean).join(' ');
+  const ort=[p.postcode,(p.city||p.town||p.village||p.county||'')].filter(Boolean).join(' ');
+  return {str:str,ort:ort};
+}
+async function adresseZu(lat,lon){
+  if(navigator.onLine===false)return '';
+  let str='',ort='';
+  const d=await holeJson('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lon+'&lang=de');
+  const f=d&&d.features&&d.features[0];
+  if(f){const a=photonAdresse(f.properties||{});str=a.str;ort=a.ort;}
+  if(!str){
+    const n=await holeJson('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=18&addressdetails=1&accept-language=de');
+    const a=(n&&n.address)||{};
+    str=[a.road,a.house_number].filter(Boolean).join(' ');
+    if(!/[A-Za-zÄÖÜäöüß]/.test(ort))ort=[a.postcode,(a.city||a.town||a.village||a.municipality||a.county||'')].filter(Boolean).join(' ')||ort;
+  }
+  return [str,ort].filter(Boolean).join(', ');
+}
+async function nachbarn(lat,lon){
+  const d=await holeJson('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lon+'&lang=de&limit=12&radius=0.12');
+  const raus=[];
+  ((d&&d.features)||[]).forEach(function(f){
+    const p=f.properties||{};
+    if(!p.housenumber||!p.street)return;
+    const a=photonAdresse(p),t=[a.str,a.ort].filter(Boolean).join(', ');
+    if(raus.indexOf(t)<0)raus.push(t);
+  });
+  return raus;
+}
+// Adresse zu Punkt. g=1 heißt: Hausnummer getroffen. Eine Straßenmitte taugt nicht für 20 und 100 Meter.
+async function punktZu(adr){
+  const d=await holeJson('https://photon.komoot.io/api/?limit=1&lang=de&q='+encodeURIComponent(adr));
+  const f=d&&d.features&&d.features[0];
+  if(!f||!f.geometry||!f.geometry.coordinates)return null;
+  const hn=String((f.properties||{}).housenumber||'').toLowerCase().split(' ').join('');
+  const a=_ortAdrTeile(adr);
+  return {p:[f.geometry.coordinates[1],f.geometry.coordinates[0]],g:(hn&&a&&a.nummern.indexOf(hn)>=0)?1:0};
+}
+async function terminPunkte(){
+  const pk=lies(TAG_PUNKTE,{})||{},heute=tagIso(Date.now());
+  let neu=0;
+  for(const x of termineAm(heute)){
+    if(x.p||!x.a)continue;
+    const da=pk[x.a];
+    if(da&&(da.p||Date.now()-da.x<86400000))continue;
+    pk[x.a]=(await punktZu(x.a))||{x:Date.now()};
+    neu++;
+  }
+  if(neu){
+    const namen=Object.keys(pk);
+    namen.slice(0,Math.max(0,namen.length-60)).forEach(function(n){delete pk[n];});
+    lege(TAG_PUNKTE,pk);
+  }
+}
+// Was ohne Empfang liegen blieb: Adressen zu gemessenen Punkten und Punkte zu eingetippten Adressen
+let holtNach=false;
+async function nachholen(){
+  if(holtNach||navigator.onLine===false)return;
+  holtNach=true;
+  try{
+    const grenze=Date.now()-BEHALTEN_TAGE*86400000;
+    for(const id of D.e.filter(function(e){return !e.weg&&e.s>=grenze&&!MESSEN[e.id];}).map(function(e){return e.id;})){
+      for(const feld of ['os','op']){
+        const o=(eintrag(id)||{})[feld];
+        if(!ortDa(o))continue;
+        if(o.lat!=null&&!o.adresse&&!o.vonHand){
+          const a=await adresseZu(o.lat,o.lon);
+          if(a)ortNachtragen(id,feld,o,{adresse:a,adresseGemessen:a});
+        }else if(o.lat==null&&o.adresse&&!o.gesucht){
+          const p=await punktZu(o.adresse);
+          if(p)ortNachtragen(id,feld,o,{lat:p.p[0],lon:p.p[1],gesucht:1});
+        }
+      }
+    }
+    await terminPunkte();
+    erkenneAlle();
+  }finally{holtNach=false;}
+  zeichneStart();
+}
+function ortNachtragen(id,feld,alt,neu){
+  const e=eintrag(id),o=e&&e[feld];
+  if(!o||o.lat!==alt.lat||o.adresse!==alt.adresse)return;
+  e[feld]=Object.assign({},o,neu);e.nr++;
+  sichern();
+}
+
+// ── Rückmeldung aus PAM: am PC geändert oder gelöscht ──
+function uebernimmStand(){
+  const f=fertig();
+  let neu=0;
+  D.e=D.e.filter(function(e){
+    const x=f[e.id];
+    if(x&&x.nr===e.nr&&x.weg&&!e.weg&&e.e){neu++;return false;}
+    return true;
+  });
+  D.e.forEach(function(e){
+    const x=f[e.id],s=x&&x.stand;
+    if(!s||x.nr!==e.nr||!e.e||s.t===e.st)return;
+    const von=msVon(s.d,s.von),bis=msVon(s.d,s.bis);
+    if(!isFinite(von)||!isFinite(bis))return;
+    if(hm2(e.s)!==s.von||tagIso(e.s)!==s.d)e.s=von;
+    if(hm2(e.e)!==s.bis||tagIso(e.e)!==s.d)e.e=bis;
+    e.art=s.art||e.art;
+    if(s.text!==textVon(e))e.was=s.text||'';
+    if(s.ohne){e.k='baustelle';e.auf=null;}
+    else if(s.auf){if(!e.auf||e.auf.i!==s.auf.i){e.auf=s.auf;e.aufVon='hand';}}
+    else e.auf=null;
+    ['os','op'].forEach(function(k){if(s[k])e[k]=s[k];});
+    e.st=s.t;neu++;
+  });
+  if(neu)sichern();
+  return neu;
+}
+function aufraeumen(){
+  const f=fertig(),grenze=Date.now()-BEHALTEN_TAGE*86400000,vor=D.e.length;
+  D.e=D.e.filter(function(e){return !((e.weg||(e.e&&e.e<grenze))&&(f[e.id]||{}).nr===e.nr);});
+  if(D.e.length!==vor)sichern();
+}
+
+// ── Der Rahmen mit PAM Mobil 2 ──
+let R=null,RST='',RSEIT=0,letzterTipp=0,offenSeit=Date.now(),letztesLos=0,losZahl=0,fehltKarte=false;
+function rahmenAuf(){
+  if(R){try{R.remove();}catch(e){}}
+  R=document.createElement('iframe');
+  R.name='m2tag';R.className='rahmen';R.title='PAM Mobil 2';R.tabIndex=-1;
+  R.setAttribute('aria-hidden','true');
+  R.src='./index.html';
+  RST='laedt';RSEIT=Date.now();
+  document.body.appendChild(R);
+}
+function schickLos(){
+  letztesLos=Date.now();
+  try{if(R&&R.contentWindow)R.contentWindow.postMessage({m2tag:'los'},location.origin);}catch(e){console.warn('[Mein Tag] Rahmen:',e);}
+}
+window.addEventListener('message',function(ev){
+  if(!R||ev.source!==R.contentWindow||ev.origin!==location.origin)return;
+  const d=ev.data;
+  if(!d||d.m2tag!=='stand')return;
+  RST=String(d.st||'');RSEIT=Date.now();
+  if(d.st==='bereit'){
+    fehltKarte=d.fehlt==='karte';
+    uebernimmStand();aufraeumen();erkenneAlle();
+    nachholen();
+  }
+  zeichneStart();
+});
+// Etwas, das jetzt schon eingetragen werden darf (der jüngste Tipp wartet seine 15 Sekunden ab)
+function transportReif(){
+  const f=fertig(),jetzt=Date.now(),h=D.halt;
+  return D.e.some(function(e){
+    if(!(e.e||e.weg)||(f[e.id]||{}).nr===e.nr)return false;
+    return !(h&&jetzt<h.bis&&h.ids.indexOf(e.id)>=0);
+  });
+}
+let heutigerTag=tagIso(Date.now());
+function takt(){
+  if(document.visibilityState==='hidden')return;
+  const jetzt=Date.now();
+  if(D.rueck&&jetzt>D.rueck.bis){
+    D.rueck=null;D.halt=null;sichern();
+    // Der Platz bleibt frei, damit unter dem Finger nichts springt
+    const k=document.querySelector('[data-a="rueck"]');
+    if(k){k.classList.add('ohne');k.disabled=true;}
+  }
+  if(tagIso(jetzt)!==heutigerTag){heutigerTag=tagIso(jetzt);zeichneStart();}
+  const ruhe=jetzt-Math.max(letzterTipp,offenSeit)>RUHE_MS;
+  if(!R){if(ruhe&&navigator.onLine!==false)rahmenAuf();return;}
+  if(RST==='laedt'&&jetzt-RSEIT>60000)RST='fehler';
+  if(RST==='fehler'&&ruhe&&jetzt-RSEIT>60000&&navigator.onLine!==false){rahmenAuf();return;}
+  if(RST!=='bereit'||!transportReif()){losZahl=0;return;}
+  // Klappt es mehrmals nicht, wird seltener gefragt
+  if(jetzt-letztesLos>(losZahl>3?30000:4000)){losZahl++;schickLos();}
+}
+
+// ── Zeichnen ──
+const BILD={auto:'<path d="M4 16v-4l2.2-5h11.6L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',haus:'<path d="M2 13L12 4l10 9"/><path d="M5 11v9h14v-9"/>',liste:'<path d="M4 6h16M4 12h16M4 18h16"/>',vor:'<path d="M9 5l7 7-7 7"/>',zur:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M4 13l5 5L20 6"/>',uhr:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>',lupe:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',buero:'<path d="M5 4h14v17H5z"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h7"/>',kiste:'<path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8"/>',tel:'<path d="M5 3h4l2 5-2.5 2a12 12 0 0 0 5.5 5.5l2-2.5 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/>',stift:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',plus:'<path d="M12 5v14M5 12h14"/>',weg:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ort:'<path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/>'};
+function bild(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+BILD[n]+'</svg>';}
+function knopf(klasse,b,text,tu,wert){return '<button type="button" class="kn '+klasse+'" data-a="'+tu+'"'+(wert!=null?(' data-w="'+H(wert)+'"'):'')+'>'+(b?bild(b):'')+'<span>'+H(text)+'</span></button>';}
+function zeileHtml(oben,titel,unten,tu,wert,kurz){
+  return '<button type="button" class="li'+(kurz?' kurz':'')+'" data-a="'+tu+'" data-w="'+H(wert)+'">'+(oben?('<span class="t">'+H(oben)+'</span>'):'')
+    +'<b>'+H(titel)+'</b>'+unten+bild('vor')+'</button>';
+}
+function klein(t){return t?('<small>'+H(t)+'</small>'):'';}
+function unten(html){return '<div class="unten"><div>'+html+'</div></div>';}
+const DREI=function(){return knopf('ge','auto','Fahrt','fahrt')+knopf('ge','haus','Baustelle','baustelle')+knopf('ge','liste','Etwas anderes','anderes');};
+
+let V={s:'start'};
+const STAPEL=[];
+function geh(s,x){STAPEL.push(V);V=Object.assign({s:s},x||{});zeichne(true);}
+function zurueck(){V=STAPEL.pop()||{s:'start'};zeichne(true);}
+function heim(){STAPEL.length=0;V={s:'start'};zeichne(true);}
+// Solange ein Finger auf dem Glas liegt, wird nicht neu gezeichnet: sonst ginge der Tipp verloren.
+let finger=false,nachher=null,gezeichnet=0;
+function zeichne(oben){
+  if(finger){nachher={oben:oben||(nachher&&nachher.oben)};return;}
+  gezeichnet++;
+  const e=$('seite');
+  e.className=SEITEN[V.s].unten||'';
+  e.innerHTML=SEITEN[V.s].html();
+  if(oben)window.scrollTo(0,0);
+  if(SEITEN[V.s].nach)SEITEN[V.s].nach();
+}
+// Was von selbst dazukommt (Standort, Rückmeldung), zieht nur nach, wenn gerade niemand etwas eingibt.
+function zeichneStart(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&$('seite').contains(a))return;
+  if(V.s==='start'||V.s==='wo')zeichne(false);
+}
+
+function kopfHtml(){
+  const n=offeneZahl(fertig());
+  return '<div class="kopf"><span>'+H(datumWort(Date.now()))+'</span>'+(n?('<span class="wart">'+bild('uhr')+'wartet noch: '+n+'</span>'):('<span>'+bild('ok')+'gesichert</span>'))+'</div>';
+}
+function laufHtml(e){
+  let em='',oa='',ob='stift',tu='';
+  if(e.k==='fahrt'){
+    if(e.ziel){em='nach '+zielWort(e.ziel);oa='Ziel ändern';tu='zielseite';}
+  }else if(e.k==='baustelle'){
+    tu='aufseite';
+    if(e.auf){em=({ort:'am Standort erkannt',ziel:'dein Ziel',hand:'von dir gewählt'})[e.aufVon]||'';oa='Stimmt nicht, ändern';}
+    else{
+      em=MESSEN[e.id]&&!(e.os&&e.os.adresse)?'Standort wird gemessen':((ortDa(e.os)&&e.os.adresse)?(strasse(e.os.adresse)+', noch kein Auftrag'):(ortDa(e.os)?'Noch kein Auftrag':'Ort fehlt, noch kein Auftrag'));
+      oa='Auftrag wählen, auch später';
+    }
+  }else if(e.was){oa='Stimmt nicht, ändern';tu='wahlauf';}
+  const gestern=e.s<tagAnfang(Date.now())?'gestern ':'';
+  const titel=e.k==='baustelle'?(e.auf?(e.was||e.auf.t):(e.was||'Baustelle')):(e.k==='fahrt'?'Fahrt':textVon(e));
+  return '<div class="lauf"><b>'+H(titel)+'</b>'+(em?('<em>'+H(em)+'</em>'):'')+'<small>seit '+gestern+hm(e.s)+'</small>'
+    +(oa?('<button type="button" class="oa" data-a="'+tu+'" data-w="'+e.id+'">'+bild(ob)+'<span>'+oa+'</span></button>'):'')+'</div>';
+}
+function wahlHtml(){
+  return '<div class="zwei">'+knopf('ge','buero','Büro','wahl','buero')+knopf('ge','kiste','Material','wahl','material')
+    +knopf('ge','tel','Telefon','wahl','telefon')+knopf('ge','stift','Eigener Text','textseite')+'</div>';
+}
+function vergessenHtml(e){
+  const vorschlag=V.bis||(function(){const m=msVon(tagIso(e.s),'17:00');return m>e.s?'17:00':hm2(e.s+3600000);})();
+  V.bis=vorschlag;
+  const gestern=tagIso(e.s)===tagIso(tagAnfang(Date.now())-43200000);
+  const wann=gestern?'Gestern':('Am '+datumWort(e.s));
+  return '<div class="frage"><p><b>'+H(wann)+' kein Feierabend.</b><br>'+H(e.k==='baustelle'&&e.auf?titelVon(e):textVon(e))+' lief seit '+hm(e.s)+'. Bis wann?</p>'
+    +'<label class="fe2"><input type="time" class="fd" data-f="vbis" aria-label="Ende" value="'+H(vorschlag)+'"></label>'
+    +(V.fehl?('<p class="fehl" role="alert">'+H(V.fehl)+'</p>'):'')
+    +'<button type="button" class="kn fl ge" data-a="vergessen" data-w="'+e.id+'">'+bild('ok')+'<span id="vsatz">Bis '+H(vorschlag.replace(/^0/,''))+' sichern</span></button></div>';
+}
+function hinweisHtml(){
+  if(speicherFehler)return '<div class="frage"><p><b>Der Speicher auf diesem iPhone ist voll.</b><br>Der letzte Tipp ließ sich nicht sichern. Bitte Platz schaffen und noch einmal tippen.</p></div>';
+  if(RST==='anmelden')return '<div class="frage"><p><b>Einmal anmelden.</b><br>Deine Zeiten bleiben so lange auf diesem iPhone und gehen nicht verloren.</p>'+knopf('fl ge','ok','Bei Google anmelden','anmelden')+'</div>';
+  if(fehltKarte)return '<div class="frage"><p><b>Die Karte „Mein Tagesablauf“ fehlt.</b><br>Fahrten und Büro-Zeiten warten auf diesem iPhone, bis es sie in PAM wieder gibt und dort „In Ausführung“ angehakt ist.</p></div>';
+  return '';
+}
+function terminListe(tag,tu,mitWeg,ort){
+  const jetzt=hm2(Date.now()),l=termineAm(tag);
+  // Der nächste zuerst, Vorbeies danach
+  l.sort(function(a,b){
+    const va=(a.bis||a.von||'99')<jetzt?1:0,vb=(b.bis||b.von||'99')<jetzt?1:0;
+    return va-vb||((a.von||'99')<(b.von||'99')?-1:1);
+  });
+  return l.map(function(x){
+    let oben=x.von?x.von.replace(/^0/,''):'ohne Uhrzeit';
+    if(mitWeg&&ort&&ort.lat!=null&&x.p)oben+=', '+wegWort(_tagMeter(ort,x.p));
+    const wo=ohnePlz(x.a);
+    return zeileHtml(oben,x.t,klein(wo),tu,x.i);
+  }).join('');
+}
+function wegWort(m){
+  if(m<15)return 'gleich hier';
+  if(m<950)return Math.round(m/10)*10+' Meter weg';
+  const km=Math.max(1,Math.round(m/1000));
+  return km===1?'1 Kilometer weg':(km+' Kilometer weg');
+}
+function heuteHtml(){
+  const jetzt=Date.now(),a=tagAnfang(jetzt);
+  const l=D.e.filter(function(e){return !e.weg&&!istVergessen(e,jetzt)&&(e.e||jetzt)>=a;}).sort(function(x,y){return x.s-y.s;});
+  let h='<h2>Heute aufgezeichnet</h2>';
+  if(!l.length)h+='<p>Noch nichts.</p>';
+  l.forEach(function(e){
+    const g=e.s<a?'gestern ':'';
+    const oben=e.e?(g+hm(e.s)+' bis '+hm(e.e)):('seit '+g+hm(e.s));
+    const extra=(e.k!=='baustelle'&&e.auf)?(', '+e.auf.t):'';
+    h+=zeileHtml(oben,titelVon(e),'<small class="o">'+bild('ort')+'<span>'+H(ortZeile(e))+'</span></small>'+klein(e.e?(artWort(artVon(e))+', '+dauer(e.s,e.e)+extra):'läuft noch'),'zeile',e.id);
+  });
+  return h+'<div class="nachl"></div>'+knopf('fl','plus','Zeit nachtragen','nachtragen');
+}
+function startHtml(){
+  const jetzt=Date.now(),l=laufend(jetzt),v=vergessene(jetzt)[0];
+  let h=kopfHtml();
+  if(v)h+=vergessenHtml(v);
+  if(l)h+=laufHtml(l);
+  const zur=(D.rueck&&jetzt<D.rueck.bis)?knopf('fl','weg','Falsch getippt, zurück','rueck'):'';
+  if(l&&l.k==='fahrt'){
+    h+=knopf('ge an','ok','Angekommen','angekommen')+knopf('ge','liste','Etwas anderes','anderes')+knopf('fe','stop','Feierabend','feierabend')+zur+hinweisHtml();
+    if(!l.ziel){
+      h+='<h2>Wohin? Nur wenn du magst</h2>'+(terminListe(tagIso(jetzt),'ziel')||'<p>Heute stehen keine Termine in PAM.</p>')
+        +'<div class="nachl"></div>'+knopf('fl','lupe','Anderes Ziel suchen','zielsuche');
+    }
+    h+=knopf('fl','auto','Neue Fahrt','fahrt');
+  }else{
+    if(l&&l.k==='anderes'&&(!l.was||V.wahl))h+=wahlHtml();
+    h+=(l||v)?DREI():('<div class="gross">'+DREI()+'</div>');
+    if(l)h+=knopf('fe','stop','Feierabend','feierabend');
+    h+=zur+hinweisHtml();
+  }
+  return h+heuteHtml()+'<div class="schrift"><span>Schriftgröße</span><div><button type="button" data-a="schrift" data-w="-1" aria-label="Schrift kleiner">A−</button><button type="button" data-a="schrift" data-w="1" aria-label="Schrift größer">A+</button></div></div>';
+}
+
+// ── Seite „Wo bist du?“, auch für das Ziel einer Fahrt und für „Zeit ändern“ ──
+// V.fuer: eintrag = gilt sofort für diesen Eintrag, ziel = Ziel der Fahrt, form = für das offene Formular
+function woHtml(){
+  const e=V.id?eintrag(V.id):null,f=formular(),ort=V.fuer==='eintrag'&&e&&ortDa(e.os)?e.os:null;
+  const tag=tagIso(e?e.s:Date.now()),heute=tag===tagIso(Date.now());
+  const laeuft=!!(e&&!e.e);
+  let h='<h1>'+(V.fuer==='ziel'?'Wohin?':((V.fuer==='eintrag'&&laeuft)?'Wo bist du?':'Welcher Auftrag?'))+'</h1>';
+  const l=liste();
+  if(l.leer)h+='<p>Die Aufträge sind noch nicht auf diesem iPhone. Sie kommen, sobald du angemeldet bist und Empfang hast.</p>';
+  if(ort){
+    const p=passende(ort,kandidaten(tag)),termin={};
+    termineAm(tag).forEach(function(x){termin[x.i]=1;});
+    const nur=p.filter(function(k){return !termin[k.t];}).map(function(k){return auftrag(k.t);}).filter(Boolean);
+    if(p.length>1&&nur.length)h+='<h2>Passt zum Standort</h2>'+nur.map(function(x){return zeileHtml('',x.t,klein(ohnePlz(x.a)),'nimm',x.i);}).join('');
+  }
+  const t=terminListe(tag,'nimm',true,ort);
+  if(t)h+='<h2>'+(heute?'Deine Termine heute':'Deine Termine an dem Tag')+'</h2>'+t;
+  if(ort&&ort.lat!=null){
+    if(V.nb===undefined){
+      V.nb=null;
+      const hier=V;
+      nachbarn(ort.lat,ort.lon).then(function(n){hier.nb=n;if(V===hier)zeichne(false);});
+    }
+    const n=(V.nb||[]).filter(function(a){return a!==ort.adresse;}).slice(0,6);
+    if(n.length)h+='<h2>Adressen in der Nähe</h2>'+n.map(function(a){return zeileHtml('',strasse(a),'','nachbar',a,true);}).join('');
+  }
+  h+='<div class="nachl"></div>'+knopf('fl','lupe',V.fuer==='ziel'?'Anderes Ziel suchen':'Anderen Auftrag suchen','suchseite');
+  if(V.fuer==='eintrag')h+=knopf('fl','stift','Adresse eintippen','ortseite',V.id);
+  const da=V.fuer==='ziel'?(e&&e.ziel):(V.fuer==='form'?(f&&f.auf):(e&&e.auf));
+  if(da)h+=knopf('fl','x',V.fuer==='ziel'?'Ohne Ziel weiter':'Kein Auftrag','nimm','');
+  return h+unten(knopf('fl','zur','Zurück','zurueck'));
+}
+// ── Suche ──
+function flachWort(s){
+  return String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .replace(/stra(?:ss|s)e/g,'str').replace(/str\./g,'str');
+}
+function suche(q){
+  const w=flachWort(q).split(/[\s-]+/).filter(Boolean).map(function(x){return x.replace(/stra(?:s{1,2}e?)?$/,'str');});
+  if(!w.length)return [];
+  const heute={};
+  termineAm(tagIso(Date.now())).forEach(function(x){heute[x.i]=1;});
+  const tr=liste().a.filter(function(x){const t=flachWort([x.t,x.a,x.h].join(' '));return w.every(function(y){return t.indexOf(y)>=0;});});
+  tr.sort(function(a,b){return (heute[b.i]||0)-(heute[a.i]||0)||(b.b||0)-(a.b||0);});
+  return tr.slice(0,25);
+}
+function trefferHtml(){
+  if(!V.q)return '';
+  const tr=suche(V.q);
+  if(!tr.length)return '<p>Nichts gefunden.</p>';
+  return tr.map(function(x){return zeileHtml('',x.t,klein([ohnePlz(x.a),x.h].filter(Boolean).join(', ')),'nimm',x.i);}).join('');
+}
+function sucheHtml(){
+  return '<h1>'+(V.fuer==='ziel'?'Ziel suchen':'Auftrag suchen')+'</h1><label class="fe2">Straße, Name oder Ort<input type="search" class="fd" id="sq" data-f="q" autocomplete="off" autocorrect="off" enterkeyhint="search" value="'+H(V.q||'')+'"></label><div id="treffer">'+trefferHtml()+'</div>'
+    +unten(knopf('fl','zur','Zurück','zurueck'));
+}
+// Gewählter Auftrag, oder keiner
+function nimm(id){
+  const a=id?auftrag(id):null,fuer=V.fuer;
+  if(id&&!a)return;
+  if(fuer==='form'){
+    while(V.s!=='zeit'&&STAPEL.length)V=STAPEL.pop();
+    if(V.f){V.f.auf=a;V.f.aufNeu=true;}
+    zeichne(true);
+    return;
+  }
+  const e=eintrag(V.id);
+  if(e){
+    if(fuer==='ziel'){
+      e.ziel=a;e.nr++;
+      // Aus der Fahrt heraus schon angekommen: dann gilt das neue Ziel nur noch als Text
+    }else setzeAuftrag(e,a,'hand');
+    sichern();
+  }
+  heim();
+}
+
+// ── Seite „Eigener Text“ ──
+function textHtml(){
+  return '<h1>Was machst du?</h1><label class="fe2">Eigener Text<input type="text" class="fd" id="tx" data-f="t" autocomplete="off" enterkeyhint="done" value="'+H(V.t||'')+'"></label>'
+    +unten(knopf('fl ge','ok','Sichern','textsichern')+knopf('fl','zur','Zurück','zurueck'));
+}
+
+// ── Seite „Stimmt der Ort?“ ──
+function ortHinweis(o,adr){
+  if(!ortDa(o))return o&&o.fehler?('nicht gemessen: '+o.fehler):'noch kein Ort';
+  if(o.lat==null||o.gesucht)return 'von dir eingetragen';
+  const g=o.adresseGemessen||'';
+  if(adr&&adr!==g)return 'von dir gewählt, gemessen war '+(strasse(g)||'keine Adresse');
+  const eben=Date.now()-Date.parse(o.zeit)<120000;
+  return (eben?'eben gemessen':('gemessen um '+hm(Date.parse(o.zeit))))+(o.acc?(', auf '+o.acc+' Meter genau'):'');
+}
+function ortHtml(){
+  const o=V.o;
+  let h='<h1>Stimmt der Ort?</h1><label class="fe2">'+H(V.wort)+'<input type="text" class="fd" id="oa" data-f="adr" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Straße und Ort" value="'+H(V.adr)+'"><small>'+H(V.misst?'Standort wird gemessen':ortHinweis(o,V.adr))+'</small></label>';
+  if(o&&o.lat!=null&&!o.gesucht){
+    if(V.nb===undefined){
+      V.nb=null;
+      const hier=V;
+      nachbarn(o.lat,o.lon).then(function(n){hier.nb=n;if(V===hier&&document.activeElement!==$('oa'))zeichne(false);});
+    }
+    const n=(V.nb||[]).concat(o.adresseGemessen&&V.adr!==o.adresseGemessen?[o.adresseGemessen]:[]).filter(function(a,i,l){return a!==V.adr&&l.indexOf(a)===i;}).slice(0,8);
+    if(n.length)h+='<h2>Falsche Straße? In der Nähe:</h2>'+n.map(function(a){return zeileHtml('',strasse(a),'','ortnimm',a,true);}).join('');
+  }
+  h+='<div class="nachl"></div>';
+  if(V.darf)h+=knopf('fl','ort',o&&o.lat!=null?'Noch mal messen':'Ich bin jetzt hier','ortmessen');
+  return h+unten(knopf('fl ge','ok','Sichern','ortsichern')+knopf('fl','zur','Zurück','zurueck'));
+}
+// Der gemessene Punkt und die gemessene Adresse bleiben als Beleg stehen.
+function baueOrt(o,adr,ms){
+  const jetzt=Date.now();
+  adr=String(adr||'').trim();
+  if(!adr)return ortDa(o)?{entfernt:true,zeit:o.zeit||'',geaendert:jetzt}:(o||null);
+  if(ortDa(o)&&o.lat!=null&&!o.gesucht)return Object.assign({},o,{adresse:adr,adresseGemessen:o.adresseGemessen||'',vonHand:adr!==(o.adresseGemessen||''),geaendert:jetzt});
+  if(ortDa(o)&&o.adresse===adr)return o;
+  return {adresse:adr,adresseGemessen:'',vonHand:true,zeit:(o&&o.zeit)||new Date(ms).toISOString(),geaendert:jetzt};
+}
+function setzeOrt(e,neu){
+  const alt=e.os,gleich=ortDa(alt)&&ortDa(e.op)&&alt.adresse===e.op.adresse&&e.k!=='fahrt';
+  e.os=neu;
+  if(gleich&&ortDa(neu))e.op=baueOrt(e.op,neu.adresse,e.e||e.s);
+  e.nr++;
+  // Am Standort Erkanntes gilt für den neuen Ort nicht mehr von selbst
+  if(e.k==='baustelle'&&(!e.aufVon||e.aufVon==='ort')){
+    const id=ortDa(neu)?erkenne({adresse:neu.adresse},kandidaten(tagIso(e.s))):null;
+    setzeAuftrag(e,id?auftrag(id):null,id?'ort':'');
+  }
+}
+function ortSeite(id,fuer){
+  const e=id?eintrag(id):null,f=formular(),o=fuer==='form'?f.os:(e&&e.os);
+  const laeuft=!!(e&&!e.e);
+  const wort=laeuft&&e.k!=='fahrt'?'Hier bist du':((e&&e.k==='fahrt')?'Hier bist du losgefahren':'Hier warst du');
+  geh('ort',{fuer:fuer,id:id||'',o:kopie(o),adr:ortDa(o)?(o.adresse||''):'',wort:wort,darf:(laeuft&&e.k!=='fahrt')||!e});
+}
+
+// ── Seite „Zeit ändern“ und „Zeit nachtragen“ ──
+function formular(){
+  if(V.f)return V.f;
+  for(let i=STAPEL.length-1;i>=0;i--)if(STAPEL[i].f)return STAPEL[i].f;
+  return null;
+}
+function feldKnopf(name,wert,leer,b,tu,hinweis){
+  return '<div class="fe2">'+(name?H(name):'')+'<button type="button" class="fd" data-a="'+tu+'"><span'+(wert?'':' class="leerf"')+'>'+H(wert||leer)+'</span>'+bild(b)+'</button>'+klein(hinweis)+'</div>';
+}
+function feldZeit(name,f,wert){return '<label class="fe2">'+name+'<input type="time" class="fd" data-f="'+f+'" value="'+H(wert)+'"></label>';}
+function zeitHtml(){
+  const f=V.f,e=V.id?eintrag(V.id):null,o=f.os;
+  const adr=ortDa(o)?(o.adresse?ohnePlz(o.adresse):'Adresse kommt mit Empfang'):'';
+  const was='<label class="fe2">Was<input type="text" class="fd" data-f="was" autocomplete="off" enterkeyhint="done" value="'+H(f.was)+'"></label>';
+  const auf=feldKnopf(e?'Auftrag':'Auftrag (freiwillig)',f.auf?f.auf.t:'',e?(e.k==='baustelle'?'noch keiner':'Mein Tagesablauf'):'keiner','vor','formauf');
+  const beginn=feldZeit('Beginn','von',f.von);
+  const ende=f.laeuft?'<div class="fe2">Ende<div class="fd"><span>läuft noch</span></div></div>':feldZeit('Ende','bis',f.bis);
+  const art='<label class="fe2">Art<span class="wahl"><select class="fd" data-f="art">'+ARTEN.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===f.art?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+bild('vor')+'</span></label>';
+  let h='<h1>'+(e?'Zeit ändern':'Zeit nachtragen')+'</h1>';
+  if(e){
+    h+=feldKnopf(e.k==='fahrt'?'Wo losgefahren':'Wo',adr,'Ort fehlt, eintragen','stift','formort',ortDa(o)?((o.vonHand||o.lat==null)?'von dir eingetragen':'vom iPhone gemessen'):'')+was+auf+beginn+ende+art
+      +knopf('fl','x',V.frage?'Ja, diese Zeit löschen':'Zeit löschen','loeschen');
+  }else{
+    if(ortDa(o)||V.misst)h+=feldKnopf('Wo (freiwillig)',V.misst?'':adr,'Standort wird gemessen','stift','formort',V.misst?'':ortHinweis(o,o.adresse||''));
+    else h+='<div class="fe2" style="margin-bottom:4px">Wo (freiwillig)</div>'+knopf('ge','ort','Ich bin jetzt hier','hier')+(o&&o.fehler?('<p class="fehl">Standort '+H(o.fehler)+'</p>'):'')+feldKnopf('','','oder Adresse eintippen','stift','formort');
+    h+=beginn+ende+was+auf+art;
+  }
+  if(V.fehl)h+='<p class="fehl" id="fehl" role="alert">'+H(V.fehl)+'</p>';
+  return h+unten(knopf('fl ge','ok',V.trotz?'Trotzdem sichern':'Sichern','zeitsichern')+knopf('fl','zur','Zurück','zurueck'));
+}
+function ueberschneidet(id,von,bis){
+  const a=minuten(von),b=minuten(bis);
+  return D.e.filter(function(e){
+    if(e.id===id||e.weg||istVergessen(e,Date.now()))return false;
+    return minuten(e.s)<b&&minuten(e.e||Date.now())>a;
+  }).sort(function(x,y){return x.s-y.s;})[0]||null;
+}
+// Liefert {s,e} oder {fehl}. tag = der Tag, an dem der Beginn liegt.
+function rechneZeit(tag,von,bis,laeuft,alt,jetzt,neu){
+  if(!von||(!laeuft&&!bis))return {fehl:'Bitte Beginn und Ende eintragen.'};
+  let s=msVon(tag,von),e=laeuft?null:msVon(tag,bis),gerutscht=false;
+  if(e!==null&&bis<von){e=msVon(tag,bis,1);gerutscht=true;}
+  // Kurz nach Mitternacht nachgetragen: gemeint ist der Abend davor
+  if(neu&&s>jetzt&&gerutscht===false&&new Date(jetzt).getHours()<6){s=msVon(tag,von,-1);e=msVon(tag,bis,-1);}
+  else if(neu&&gerutscht&&e>jetzt&&msVon(tag,bis)<=jetzt&&new Date(jetzt).getHours()<6){s=msVon(tag,von,-1);e=msVon(tag,bis);}
+  if(s>jetzt)return {fehl:'Der Beginn liegt in der Zukunft.'};
+  if(e!==null&&e>jetzt+60000)return {fehl:gerutscht?'Das Ende liegt vor dem Beginn.':'Das Ende liegt in der Zukunft.'};
+  if(e!==null&&e===s)return {fehl:'Beginn und Ende sind gleich.'};
+  // Unverändertes behält seine Sekunden
+  if(alt&&hm2(alt.s)===von)s=alt.s;
+  if(alt&&alt.e&&e!==null&&minuten(alt.e)===minuten(e))e=alt.e;
+  return {s:s,e:e};
+}
+function zeitSichern(){
+  const f=V.f,e=V.id?eintrag(V.id):null,jetzt=Date.now();
+  const r=rechneZeit(tagIso(e?e.s:jetzt),f.von,f.bis,f.laeuft,e,jetzt,!e);
+  if(r.fehl){V.fehl=r.fehl;V.trotz=false;zeigFehler();return;}
+  const u=ueberschneidet(V.id,r.s,r.e===null?jetzt:r.e);
+  const sig=u?(u.id+'|'+r.s+'|'+r.e):'';
+  if(u&&V.trotz!==sig){
+    V.trotz=sig;V.fehl='Überschneidet sich mit „'+titelVon(u)+'“, '+(u.e?(hm(u.s)+' bis '+hm(u.e)):('seit '+hm(u.s)))+'.';
+    zeigFehler();
+    return;
+  }
+  const ziel=e||neuerEintrag(f.auf?'baustelle':'anderes',r.s);
+  if(e&&V.sigOrt!==JSON.stringify(f.os))setzeOrt(e,f.os);
+  if(!e){
+    ziel.os=kopie(f.os);ziel.hand=1;ziel.aufVon='hand';D.e.push(ziel);
+    if(ziel.os&&ziel.os.lat==null)ziel.os.zeit=new Date(r.s).toISOString();
+  }
+  ziel.s=r.s;ziel.e=r.e;
+  if(f.art!==artVon(ziel))ziel.art=f.art;
+  if(f.aufNeu)setzeAuftrag(ziel,f.auf,'hand');
+  const text=String(f.was||'').trim(),vorher=ziel.was;
+  ziel.was='';
+  if(e&&text===V.wasAlt)ziel.was=vorher;
+  else if(text&&text!==textVon(ziel))ziel.was=text;
+  ziel.nr++;
+  sichern();
+  nachholen();
+  heim();
+}
+function zeigFehler(){zeichne(false);const x=$('fehl');if(x)x.scrollIntoView({block:'center'});}
+function zeitSeite(id){
+  const e=eintrag(id);
+  if(!e)return;
+  geh('zeit',{id:id,wasAlt:textVon(e),sigOrt:JSON.stringify(e.os),f:{von:hm2(e.s),bis:e.e?hm2(e.e):'',laeuft:!e.e,was:textVon(e),art:artVon(e),auf:kopie(e.auf),os:kopie(e.os)}});
+}
+async function hierBinIch(){
+  const hier=V;
+  hier.misst=true;zeichne(false);
+  const o=await ortMessen(Date.now());
+  if(!o.fehler){const a=await adresseZu(o.lat,o.lon);if(a){o.adresse=a;o.adresseGemessen=a;}}
+  hier.misst=false;
+  if(hier.f)hier.f.os=o;
+  else if(!o.fehler){hier.o=o;hier.adr=o.adresse||'';hier.nb=undefined;}
+  else hier.o=hier.o||o;
+  if(V===hier)zeichne(false);
+}
+
+const SEITEN={
+  start:{html:startHtml},
+  wo:{html:woHtml,unten:'mitunten'},
+  suche:{html:sucheHtml,unten:'mitunten',nach:function(){const x=$('sq');if(x&&!V.q)x.focus();}},
+  text:{html:textHtml,unten:'mitunten2',nach:function(){const x=$('tx');if(x)x.focus();}},
+  ort:{html:ortHtml,unten:'mitunten2'},
+  zeit:{html:zeitHtml,unten:'mitunten2'}
+};
+
+// ── Tippen ──
+// Es zählt der Moment des Tippens, auch wenn das Gerät gerade beschäftigt war. Der Abstand kommt
+// aus der laufenden Uhr der Seite; timeOrigin läuft nach dem Schlafen falsch.
+function tippZeit(ev,jetzt,lauf){
+  const alt=lauf-ev.timeStamp;
+  return Math.round(jetzt-((alt>0&&alt<10000)?alt:0));
+}
+let letzterStart=0;
+// Ein Doppeltipp darf nicht zwei Dinge starten: der zweite träfe schon den neuen Knopf darunter.
+function doppelt(ms){
+  if(Math.abs(ms-letzterStart)<700)return true;
+  letzterStart=ms;
+  return false;
+}
+const TU={
+  fahrt:function(w,ms){if(doppelt(ms))return;starte('fahrt',ms);V={s:'start'};zeichne(true);},
+  baustelle:function(w,ms){if(doppelt(ms))return;starte('baustelle',ms);V={s:'start'};zeichne(true);},
+  anderes:function(w,ms){if(doppelt(ms))return;starte('anderes',ms);V={s:'start'};zeichne(true);},
+  angekommen:function(w,ms){if(doppelt(ms))return;angekommen(ms);V={s:'start'};zeichne(true);},
+  feierabend:function(w,ms){if(doppelt(ms))return;feierabend(ms);V={s:'start'};zeichne(true);},
+  rueck:function(){nimmZurueck();V={s:'start'};zeichne(true);},
+  wahl:function(w){const e=laufend(),x=WAHLEN[w];if(!e||!x)return;e.was=x[0];e.art=x[1];e.nr++;sichern();V={s:'start'};zeichne(false);},
+  wahlauf:function(){V.wahl=true;zeichne(false);},
+  textseite:function(){const e=laufend();geh('text',{id:e?e.id:'',t:(e&&e.was&&!Object.keys(WAHLEN).some(function(k){return WAHLEN[k][0]===e.was;}))?e.was:''});},
+  textsichern:function(){const e=eintrag(V.id),t=String(V.t||'').trim();if(e&&t){e.was=t;e.art='arbeit';e.nr++;sichern();}heim();},
+  ziel:function(w){V.fuer='ziel';V.id=(laufend()||{}).id;nimm(w);},
+  zielsuche:function(){geh('suche',{fuer:'ziel',id:(laufend()||{}).id,q:''});},
+  zielseite:function(w){geh('wo',{fuer:'ziel',id:w});},
+  aufseite:function(w){geh('wo',{fuer:'eintrag',id:w});},
+  suchseite:function(){geh('suche',{fuer:V.fuer,id:V.id,q:''});},
+  nimm:function(w){nimm(w);},
+  nachbar:function(w){const e=eintrag(V.id);if(e){if(e.aufVon==='ort')e.aufVon='';setzeOrt(e,baueOrt(e.os,w,e.s));sichern();}heim();},
+  zeile:function(w){zeitSeite(w);},
+  nachtragen:function(){geh('zeit',{id:'',f:{von:'',bis:'',laeuft:false,was:'',art:'arbeit',auf:null,os:null}});},
+  formauf:function(){geh('wo',{fuer:'form',id:V.id});},
+  formort:function(){ortSeite(V.id,'form');},
+  hier:function(){hierBinIch();},
+  ortseite:function(w){ortSeite(w,'eintrag');},
+  ortnimm:function(w){V.adr=w;zeichne(true);},
+  ortmessen:function(){hierBinIch();},
+  ortsichern:function(){
+    if(V.misst)return;
+    if(V.fuer==='form'){
+      const f=formular(),e=V.id?eintrag(V.id):null,neu=baueOrt(V.o,V.adr,e?e.s:Date.now());
+      f.os=(neu&&neu.entfernt&&!e)?null:neu;
+      zurueck();
+      return;
+    }
+    const e=eintrag(V.id);
+    if(e){setzeOrt(e,baueOrt(V.o,V.adr,e.s));sichern();nachholen();}
+    heim();
+  },
+  zeitsichern:function(){if(!V.misst)zeitSichern();},
+  loeschen:function(){
+    if(!V.frage){V.frage=true;zeichne(false);return;}
+    const e=eintrag(V.id);
+    if(e){e.weg=1;e.nr++;if(D.lauf===e.id)D.lauf=null;if(D.rueck&&(D.rueck.neu===e.id||(D.rueck.alt||{}).id===e.id))D.rueck=null;sichern();}
+    heim();
+  },
+  vergessen:function(w){
+    const e=eintrag(w),jetzt=Date.now();
+    if(!e)return;
+    let bis=V.bis?msVon(tagIso(e.s),V.bis):NaN;
+    if(bis<=e.s)bis=msVon(tagIso(e.s),V.bis,1);
+    if(!isFinite(bis)){V.fehl='Bitte die Uhrzeit eintragen.';zeichne(false);return;}
+    if(bis>jetzt){V.fehl='Diese Uhrzeit liegt noch in der Zukunft.';zeichne(false);return;}
+    e.e=bis;e.nr++;
+    if(D.lauf===e.id)D.lauf=null;
+    sichern();
+    V={s:'start'};zeichne(true);
+  },
+  anmelden:function(){lege(TAG_RUECK,String(Date.now()));location.href='./';},
+  schrift:function(w){schriftSetzen(Math.round((SCHRIFT+Number(w)*0.1)*10)/10,true);zeichne(false);},
+  zurueck:function(){zurueck();}
+};
+document.addEventListener('click',function(ev){
+  const k=ev.target&&ev.target.closest?ev.target.closest('[data-a]'):null;
+  if(!k||k.disabled)return;
+  const wartet=nachher,stand=gezeichnet;
+  finger=false;nachher=null;
+  const tu=TU[k.getAttribute('data-a')];
+  if(tu)tu(k.getAttribute('data-w')||'',tippZeit(ev,Date.now(),performance.now()));
+  if(wartet&&stand===gezeichnet)zeichne(wartet.oben);
+});
+document.addEventListener('focusout',function(){setTimeout(function(){if(V.s==='start'&&!V.fehl)zeichneStart();},200);});
+document.addEventListener('pointerdown',function(){finger=true;letzterTipp=Date.now();},{capture:true,passive:true});
+['pointerup','pointercancel'].forEach(function(n){
+  document.addEventListener(n,function(){
+    letzterTipp=Date.now();
+    setTimeout(function(){finger=false;if(nachher){const x=nachher;nachher=null;zeichne(x.oben);}},60);
+  },{capture:true,passive:true});
+});
+document.addEventListener('input',function(ev){
+  const f=ev.target&&ev.target.getAttribute?ev.target.getAttribute('data-f'):'';
+  if(!f)return;
+  letzterTipp=Date.now();
+  const w=ev.target.value;
+  if(f==='q'){V.q=w;$('treffer').innerHTML=trefferHtml();return;}
+  if(f==='t'||f==='adr'){V[f]=w;return;}
+  if(f==='vbis'){V.bis=w;const s=$('vsatz');if(s)s.textContent=w?('Bis '+w.replace(/^0/,'')+' sichern'):'Uhrzeit eintragen';return;}
+  if(V.f)V.f[f]=w;
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter'||!ev.target||ev.target.tagName!=='INPUT')return;
+  ev.preventDefault();ev.target.blur();
+});
+
+// ── Schriftgröße: wie am iPhone eingestellt, höchstens anderthalbfach ──
+let SCHRIFT=1;
+function schriftSetzen(z,merken){
+  SCHRIFT=Math.min(1.5,Math.max(0.9,z||1));
+  document.documentElement.style.setProperty('--z',SCHRIFT);
+  if(merken)lege(TAG_SCHRIFT,String(SCHRIFT));
+}
+function schriftVomGeraet(){
+  try{
+    if(!window.CSS||!CSS.supports('font','-apple-system-body'))return 1;
+    const x=document.createElement('span');
+    x.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';
+    document.body.appendChild(x);
+    const g=parseFloat(getComputedStyle(x).fontSize)/17;
+    x.remove();
+    return g>=1?Math.round(g*10)/10:1;
+  }catch(e){return 1;}
+}
+
+// ── Los ──
+(function(){
+  schriftSetzen(Number(lies(TAG_SCHRIFT,0))||schriftVomGeraet(),false);
+  try{uebernimmStand();aufraeumen();}catch(e){console.warn('[Mein Tag]',e);}
+  zeichne(true);
+  setInterval(takt,1000);
+  setTimeout(nachholen,1500);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')return;
+    offenSeit=Date.now();finger=false;
+    D=tagLesen();
+    zeichneStart();
+    setTimeout(nachholen,1500);
+  });
+  window.addEventListener('online',function(){nachholen();});
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(reg){
+      if(reg&&reg.active&&navigator.onLine!==false)reg.active.postMessage({typ:'m2-auffuellen'});
+    }).catch(function(e){console.warn('[Mein Tag] Hintergrund-Lader:',e);});
+  });
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
+})();
+</script>
+</body>
+</html>
