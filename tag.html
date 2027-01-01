@@ -111,19 +111,26 @@ button:active{filter:brightness(.88)}
 .lauf{background:var(--d);color:var(--dt);border-radius:16px;padding:14px 16px 15px;margin-bottom:10px}
 .lauf b{display:block;font-size:calc(29px*var(--z));line-height:1.12;font-weight:800}
 .lauf em{display:block;font-style:normal;font-size:calc(20px*var(--z));line-height:1.25;margin-top:5px}
-.lauf small{display:block;font-size:calc(20px*var(--z));margin-top:6px;font-weight:700;color:var(--g)}
+.lauf i{display:flex;align-items:center;gap:8px;font-style:normal;font-weight:800;font-size:calc(19px*var(--z));line-height:1.25;color:var(--g);margin-bottom:5px}
+.lauf i:before{content:"";width:13px;height:13px;border-radius:50%;background:var(--g);flex:none}
+.steht{border:2px dashed var(--l);border-radius:16px;padding:12px 16px 13px;margin-bottom:10px}
+.steht b{display:block;font-size:calc(25px*var(--z));line-height:1.15;font-weight:800}
+.steht small{display:block;font-size:calc(19px*var(--z));margin-top:4px;font-weight:600;color:var(--m)}
 .lauf .oa{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:2px solid #9aa3a7;border-radius:12px;padding:6px 12px;font-size:calc(19px*var(--z));line-height:1.2;font-weight:700;background:none;color:inherit;text-align:left}.lauf .oa svg{width:24px;height:24px}
 .kn{display:flex;align-items:center;gap:16px;width:100%;min-height:74px;border:2px solid var(--l);border-radius:16px;padding:10px 18px;margin:0 0 10px;font-size:calc(24px*var(--z));line-height:1.15;font-weight:800;background:var(--b);color:var(--i);text-align:left}
 .kn svg{width:32px;height:32px}
 .gross .kn{min-height:132px;font-size:calc(31px*var(--z))}.gross .kn svg{width:46px;height:46px}
 .kn.ge{background:var(--g);color:#111;border-color:#111}
 .kn.an{min-height:96px;font-size:min(calc(30px*var(--z)),40px);gap:12px;padding:10px 14px}.kn.an svg{width:40px;height:40px}
-.kn.fe{background:var(--p)}
+.kn.st{min-height:96px;background:#b3261e;border-color:#b3261e;color:#fff;font-size:min(calc(30px*var(--z)),40px);gap:12px;padding:10px 14px}.kn.st svg{width:40px;height:40px}
+.kn.we{min-height:60px;font-size:calc(21px*var(--z));font-weight:700}.kn.we svg{width:28px;height:28px}
+.kn small{display:block;font-size:calc(17px*var(--z));font-weight:600;line-height:1.25;margin-top:3px}
 .kn.fl{min-height:56px;font-size:calc(20px*var(--z));font-weight:700;justify-content:center;text-align:center}.kn.fl svg{width:26px;height:26px}
 .kn.ohne{visibility:hidden}
 .zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(150px*var(--z)),1fr));gap:10px;margin-bottom:14px}.zwei .kn{margin:0;min-height:64px;font-size:calc(21px*var(--z));padding:8px 12px;gap:10px}.zwei .kn svg{width:28px;height:28px}
 h1{font-size:calc(27px*var(--z));line-height:1.15;margin:4px 0 12px;font-weight:800}
 h2{font-size:calc(21px*var(--z));margin:18px 0 6px;font-weight:800;line-height:1.2}
+h2.wechsel{margin:16px 0 8px}
 p{margin:4px 0 12px}
 .li{display:block;width:100%;min-height:74px;padding:12px 34px 12px 0;border:0;border-top:2px solid var(--l2);position:relative;background:none;text-align:left}
 .li.kurz{min-height:58px;padding-top:15px}
@@ -382,12 +389,20 @@ function starte(k,ms){
   messe(vor?vor.id:'',e.id,e.s);
   return {vor:vor,neu:e};
 }
-function feierabend(ms){
+function stoppe(ms){
   const vor=beende(ms);
   if(!vor)return;
   merkeZurueck('',vor);
   sichern();
   messe(vor.id,'',eintrag(vor.id).e);
+}
+// Dasselbe noch einmal als neue Zeit. Die Pause dazwischen wird nicht aufgezeichnet.
+function weiter(ms){
+  const a=laufend(ms)?null:zuletzt(ms);
+  if(!a)return;
+  const e=starte(a.k,ms).neu;
+  e.art=a.art;e.was=a.was;e.auf=kopie(a.auf);e.aufVon=a.aufVon;e.ziel=kopie(a.ziel);
+  sichern();
 }
 function angekommen(ms){
   const l=laufend(ms),ziel=l&&l.k==='fahrt'?l.ziel:null;
@@ -403,7 +418,7 @@ function nimmZurueck(){
     const jetzt=eintrag(r.alt.id),nr=Math.max(r.alt.nr,(jetzt&&jetzt.nr)||0)+1;
     D.e=D.e.map(function(e){return e.id===r.alt.id?Object.assign(kopie(r.alt),{nr:nr,os:e.os,auf:e.auf,aufVon:e.aufVon}):e;});
     D.lauf=r.alt.id;
-  }
+  }else D.lauf=null;
   D.rueck=null;D.halt=null;
   sichern();
 }
@@ -643,6 +658,9 @@ function takt(){
     if(k){k.classList.add('ohne');k.disabled=true;}
   }
   if(tagIso(jetzt)!==heutigerTag){heutigerTag=tagIso(jetzt);zeichneStart();}
+  // Die Dauer oben zählt mit. Nur dieser Text wird getauscht, damit sonst nichts springt.
+  const l=laufend(jetzt),x=l?$('seit'):null;
+  if(x&&x.textContent!==seitText(l,jetzt))x.textContent=seitText(l,jetzt);
   const ruhe=jetzt-Math.max(letzterTipp,offenSeit)>RUHE_MS;
   if(!R){if(ruhe&&navigator.onLine!==false)rahmenAuf();return;}
   if(RST==='laedt'&&jetzt-RSEIT>60000)RST='fehler';
@@ -653,15 +671,20 @@ function takt(){
 }
 
 // ── Zeichnen ──
-const BILD={auto:'<path d="M4 16v-4l2.2-5h11.6L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',haus:'<path d="M2 13L12 4l10 9"/><path d="M5 11v9h14v-9"/>',liste:'<path d="M4 6h16M4 12h16M4 18h16"/>',vor:'<path d="M9 5l7 7-7 7"/>',zur:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M4 13l5 5L20 6"/>',uhr:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>',lupe:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',buero:'<path d="M5 4h14v17H5z"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h7"/>',kiste:'<path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8"/>',tel:'<path d="M5 3h4l2 5-2.5 2a12 12 0 0 0 5.5 5.5l2-2.5 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/>',stift:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',plus:'<path d="M12 5v14M5 12h14"/>',weg:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ort:'<path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/>'};
+const BILD={auto:'<path d="M4 16v-4l2.2-5h11.6L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',haus:'<path d="M2 13L12 4l10 9"/><path d="M5 11v9h14v-9"/>',liste:'<path d="M4 6h16M4 12h16M4 18h16"/>',vor:'<path d="M9 5l7 7-7 7"/>',zur:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M4 13l5 5L20 6"/>',uhr:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>',start:'<path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/>',lupe:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',buero:'<path d="M5 4h14v17H5z"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h7"/>',kiste:'<path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8"/>',tel:'<path d="M5 3h4l2 5-2.5 2a12 12 0 0 0 5.5 5.5l2-2.5 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/>',stift:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',plus:'<path d="M12 5v14M5 12h14"/>',weg:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ort:'<path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/>'};
 function bild(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+BILD[n]+'</svg>';}
 function knopf(klasse,b,text,tu,wert){return '<button type="button" class="kn '+klasse+'" data-a="'+tu+'"'+(wert!=null?(' data-w="'+H(wert)+'"'):'')+'>'+(b?bild(b):'')+'<span>'+H(text)+'</span></button>';}
+function knopf2(klasse,b,text,dazu,tu){return '<button type="button" class="kn '+klasse+'" data-a="'+tu+'">'+bild(b)+'<span>'+H(text)+'<small>'+H(dazu)+'</small></span></button>';}
 function zeileHtml(oben,titel,unten,tu,wert,kurz){
   return '<button type="button" class="li'+(kurz?' kurz':'')+'" data-a="'+tu+'" data-w="'+H(wert)+'">'+(oben?('<span class="t">'+H(oben)+'</span>'):'')
     +'<b>'+H(titel)+'</b>'+unten+bild('vor')+'</button>';
 }
 function klein(t){return t?('<small>'+H(t)+'</small>'):'';}
 function unten(html){return '<div class="unten"><div>'+html+'</div></div>';}
+function wechselHtml(ueber,arten,andere){
+  const k={fahrt:['auto','Fahrt'],baustelle:['haus',andere?'Andere Baustelle':'Baustelle'],anderes:['liste','Etwas anderes']};
+  return '<h2 class="wechsel">'+H(ueber)+'</h2>'+arten.map(function(a){return knopf('we',k[a][0],k[a][1],a);}).join('');
+}
 const DREI=function(){return knopf('ge','auto','Fahrt','fahrt')+knopf('ge','haus','Baustelle','baustelle')+knopf('ge','liste','Etwas anderes','anderes');};
 
 let V={s:'start'};
@@ -691,6 +714,7 @@ function kopfHtml(){
   const n=offeneZahl(fertig());
   return '<div class="kopf"><span>'+H(datumWort(Date.now()))+'</span>'+(n?('<span class="wart">'+bild('uhr')+'wartet noch: '+n+'</span>'):('<span>'+bild('ok')+'gesichert</span>'))+'</div>';
 }
+function seitText(e,jetzt){return 'Läuft seit '+(e.s<tagAnfang(jetzt)?'gestern ':'')+hm(e.s)+', '+dauer(e.s,jetzt);}
 function laufHtml(e){
   let em='',oa='',ob='stift',tu='';
   if(e.k==='fahrt'){
@@ -703,9 +727,8 @@ function laufHtml(e){
       oa='Auftrag wählen, auch später';
     }
   }else if(e.was){oa='Stimmt nicht, ändern';tu='wahlauf';}
-  const gestern=e.s<tagAnfang(Date.now())?'gestern ':'';
   const titel=e.k==='baustelle'?(e.auf?(e.was||e.auf.t):(e.was||'Baustelle')):(e.k==='fahrt'?'Fahrt':textVon(e));
-  return '<div class="lauf"><b>'+H(titel)+'</b>'+(em?('<em>'+H(em)+'</em>'):'')+'<small>seit '+gestern+hm(e.s)+'</small>'
+  return '<div class="lauf"><i><span id="seit">'+H(seitText(e,Date.now()))+'</span></i><b>'+H(titel)+'</b>'+(em?('<em>'+H(em)+'</em>'):'')
     +(oa?('<button type="button" class="oa" data-a="'+tu+'" data-w="'+e.id+'">'+bild(ob)+'<span>'+oa+'</span></button>'):'')+'</div>';
 }
 function wahlHtml(){
@@ -761,6 +784,11 @@ function heuteHtml(){
   });
   return h+'<div class="nachl"></div>'+knopf('fl','plus','Zeit nachtragen','nachtragen');
 }
+// Was heute begonnen und als Letztes gestoppt wurde: dafür gibt es „Weiter“. Nachgetragenes zählt nicht.
+function zuletzt(jetzt){
+  const a=tagAnfang(jetzt);
+  return D.e.filter(function(e){return !e.weg&&!e.hand&&e.e&&e.s>=a;}).sort(function(x,y){return y.e-x.e||y.s-x.s;})[0]||null;
+}
 function startHtml(){
   const jetzt=Date.now(),l=laufend(jetzt),v=vergessene(jetzt)[0];
   let h=kopfHtml();
@@ -768,17 +796,25 @@ function startHtml(){
   if(l)h+=laufHtml(l);
   const zur=(D.rueck&&jetzt<D.rueck.bis)?knopf('fl','weg','Falsch getippt, zurück','rueck'):'';
   if(l&&l.k==='fahrt'){
-    h+=knopf('ge an','ok','Angekommen','angekommen')+knopf('ge','liste','Etwas anderes','anderes')+knopf('fe','stop','Feierabend','feierabend')+zur+hinweisHtml();
+    h+=knopf2('ge an','ok','Angekommen','Fahrt endet, Baustelle startet','angekommen')
+      +knopf2('st','stop','Stopp','Fahrt endet, nichts Neues startet','stopp')+zur+hinweisHtml();
     if(!l.ziel){
       h+='<h2>Wohin? Nur wenn du magst</h2>'+(terminListe(tagIso(jetzt),'ziel')||'<p>Heute stehen keine Termine in PAM.</p>')
         +'<div class="nachl"></div>'+knopf('fl','lupe','Anderes Ziel suchen','zielsuche');
     }
-    h+=knopf('fl','auto','Neue Fahrt','fahrt');
+    h+=wechselHtml('Oder gleich wechseln',['anderes']);
+  }else if(l){
+    if(l.k==='anderes'&&(!l.was||V.wahl))h+=wahlHtml();
+    h+=knopf2('st','stop','Stopp','Pause oder Feierabend','stopp')+zur+hinweisHtml()
+      +wechselHtml('Oder gleich wechseln',['fahrt','baustelle','anderes'],l.k==='baustelle');
+  }else if(v){
+    h+=DREI()+zur+hinweisHtml();
   }else{
-    if(l&&l.k==='anderes'&&(!l.was||V.wahl))h+=wahlHtml();
-    h+=(l||v)?DREI():('<div class="gross">'+DREI()+'</div>');
-    if(l)h+=knopf('fe','stop','Feierabend','feierabend');
-    h+=zur+hinweisHtml();
+    const w=zuletzt(jetzt);
+    if(w)h+='<div class="steht"><b>Gestoppt um '+hm(w.e)+'</b><small>Es läuft nichts.</small></div>'
+      +knopf2('ge an','start','Weiter',titelVon(w),'weiter')+zur+hinweisHtml()
+      +wechselHtml('Oder etwas Neues starten',['fahrt','baustelle','anderes'],w.k==='baustelle');
+    else h+='<div class="steht"><b>Es läuft nichts</b><small>Tippe an, was du jetzt machst.</small></div><div class="gross">'+DREI()+'</div>'+zur+hinweisHtml();
   }
   return h+heuteHtml()+'<div class="schrift"><span>Schriftgröße</span><div><button type="button" data-a="schrift" data-w="-1" aria-label="Schrift kleiner">A−</button><button type="button" data-a="schrift" data-w="1" aria-label="Schrift größer">A+</button></div></div>';
 }
@@ -1046,7 +1082,8 @@ const TU={
   baustelle:function(w,ms){if(doppelt(ms))return;starte('baustelle',ms);V={s:'start'};zeichne(true);},
   anderes:function(w,ms){if(doppelt(ms))return;starte('anderes',ms);V={s:'start'};zeichne(true);},
   angekommen:function(w,ms){if(doppelt(ms))return;angekommen(ms);V={s:'start'};zeichne(true);},
-  feierabend:function(w,ms){if(doppelt(ms))return;feierabend(ms);V={s:'start'};zeichne(true);},
+  stopp:function(w,ms){if(doppelt(ms))return;stoppe(ms);V={s:'start'};zeichne(true);},
+  weiter:function(w,ms){if(doppelt(ms))return;weiter(ms);V={s:'start'};zeichne(true);},
   rueck:function(){nimmZurueck();V={s:'start'};zeichne(true);},
   wahl:function(w){const e=laufend(),x=WAHLEN[w];if(!e||!x)return;e.was=x[0];e.art=x[1];e.nr++;sichern();V={s:'start'};zeichne(false);},
   wahlauf:function(){V.wahl=true;zeichne(false);},
