@@ -5572,7 +5572,7 @@ let mobETag = null;  // ETag für Optimistic Locking
    Wirft künftig ein Gerät fremde Daten weg, steht der Täter in der Datei.
    MOB_VERSION bei jedem Build zusammen mit sw.js CACHE_NAME hochzählen –
    die Prüf-Suite vergleicht beide. */
-const MOB_VERSION='v626';
+const MOB_VERSION='v627';
 // Vorsatz aller Zwischenspeicher dieser App (muss zu sw.js passen). Unter derselben
 // Adresse liegen auch die Zwischenspeicher anderer Apps – die gehen diese App nichts an.
 const MOB_PAKET_VOR='pam-mobil2-';
@@ -24815,6 +24815,7 @@ async function searchAndConnectFile(){
 var _m2={seite:'start',stAuf:'',stTag:'',stMonat:false,ztVon:null,blatt:'',neuVersion:'',notizZiel:'',uhrSig:'',hinweisSig:'',startHtml:null,alHtml:null};
 const M2_ZULETZT_KEY='pam2_zuletzt';
 const M2_ENTWURF_KEY='pam2_entwurf_';
+const M2_STELLE_KEY='pam2_stelle';
 const M2_SEITEN={start:'Start',auftraege:'Aufträge',zettel:'Zettel',mehr:'Mehr'};
 // Ab dieser Breite stehen Hauptseite und Auftrag nebeneinander (Tablet quer).
 const M2_ZWEI_AB='(min-width:1000px)';
@@ -24986,6 +24987,102 @@ function _m2ZuletztMerken(id){
   if(!id)return;
   const a=_m2ZuletztLesen().filter(function(x){return x!==id;});a.unshift(id);
   try{localStorage.setItem(M2_ZULETZT_KEY,JSON.stringify(a.slice(0,8)));}catch(e){}
+}
+
+// ── Weitermachen, wo man war ──
+// Liegt das Handy gesperrt oder PAM im Hintergrund, räumt das iPhone das Programm weg und startet es beim
+// Öffnen neu. Deshalb merkt sich PAM laufend die Seite, den offenen Auftrag und wie weit gewischt ist, und
+// stellt das beim Start wieder her. Es gilt nur am selben Tag: morgens beginnt PAM auf „Start“.
+const M2_STELLE_ROLLE={start:'m2Rolle',auftraege:'m2AlRolle',zettel:'m2ZtRolle',mehr:'m2MeRolle'};
+// Was auf den Seiten aufgeklappt oder gewählt ist. Ohne das stimmte die gemerkte Höhe nicht.
+const M2_STELLE_FELDER=['stAuf','stTag','stMonat','alAuf','alAusZeigen','zt','ztQ','ztVon'];
+const M2_STELLE_AUFTRAG=['kasten','aufGross','aufStelle'];
+const M2_STELLE_ABSTAND=10000;         // startet PAM so kurz nach dem Wiederherstellen schon wieder neu, geht es auf „Start“ los
+function _m2StelleOben(id){
+  const r=_m2El(id),m=_m2.stelleOben||(_m2.stelleOben={});
+  // Eine Seite, die gerade nicht zu sehen ist, meldet immer ganz oben. Dann gilt der letzte bekannte Wert.
+  if(r&&r.offsetHeight)m[id]=Math.round(r.scrollTop)||0;
+  return m[id]||0;
+}
+function _m2StelleJetzt(){
+  const offen=_m2Sichtbar('detailScreen')&&!!_m2AufT(),o={tag:_m2TagIso(0),seite:_m2.seite,me:_m2.me||'',auf:offen?currentTaskId:'',suche:_m2AlSuchtext(),f:{},oben:{},an:_m2.stelleAn||0};
+  M2_STELLE_FELDER.concat(offen?M2_STELLE_AUFTRAG:[]).forEach(function(k){if(_m2[k])o.f[k]=_m2[k];});
+  [M2_STELLE_ROLLE[_m2.seite]].concat(offen?['m2AufRolle']:[]).forEach(function(id){const h=_m2StelleOben(id);if(h)o.oben[id]=h;});
+  return o;
+}
+function _m2StelleMerken(){
+  clearTimeout(_m2.stelleTimer);_m2.stelleTimer=0;
+  if(!_m2.bereit||_m2Sichtbar('loginScreen')||Date.now()-(_m2.stelleWeg||0)<M2_STELLE_ABSTAND)return;
+  // Noch nicht ganz wieder da: das Gemerkte bleibt stehen, bis man selbst woanders hingeht.
+  if(_m2.stelle){if(!_m2.stelle.da||!_m2StelleVerlassen())return;_m2.stelle=null;}
+  try{
+    const s=JSON.stringify(_m2StelleJetzt());
+    if(s!==_m2.stelleText){localStorage.setItem(M2_STELLE_KEY,s);_m2.stelleText=s;}
+  }catch(e){console.warn('[M2] Stelle merken:',e);}
+}
+function _m2StelleBald(){if(!_m2.stelleTimer)_m2.stelleTimer=setTimeout(_m2StelleMerken,500);}
+// Abgemeldet oder von Hand neu geladen: danach geht es von vorn los.
+function _m2StelleVergessen(){
+  _m2.stelle=null;_m2.stelleText='';_m2.stelleWeg=Date.now();
+  try{localStorage.removeItem(M2_STELLE_KEY);}catch(e){}
+}
+function _m2StelleLesen(){
+  let v=null;
+  try{v=JSON.parse(localStorage.getItem(M2_STELLE_KEY)||'null');}catch(e){v=null;}
+  if(!v||typeof v!=='object'||v.tag!==_m2TagIso(0)||!M2_SEITEN[v.seite])return null;
+  if(Math.abs(Date.now()-(Number(v.an)||0))<M2_STELLE_ABSTAND)return null;
+  return {seite:v.seite,me:v.me||'',auf:v.auf||'',suche:v.suche||'',f:v.f||{},oben:v.oben||{},da:false};
+}
+// Ist man seit dem Wiederherstellen selbst weitergegangen?
+function _m2StelleVerlassen(){
+  const v=_m2.stelle;
+  return _m2.seite!==v.seite||(_m2.me||'')!==v.me||!!_m2.blatt||_m2Sichtbar('detailScreen')||_m2Sichtbar('settingsScreen');
+}
+function _m2StelleRollen(id,hoch){const r=_m2El(id);if(r&&hoch>0){r.scrollTop=hoch;(_m2.stelleOben||(_m2.stelleOben={}))[id]=hoch;}}
+// Läuft nach jedem Zeigen der Liste: beim Start mit dem Stand vom Gerät, danach mit dem frischen. Liegt der Auftrag
+// noch nicht im Stand vom Gerät, geht er mit dem frischen auf, wenn man bis dahin nirgends anders hingegangen ist.
+function _m2StelleZurueck(){
+  const v=_m2.stelle;
+  if(!v||_m2Sichtbar('loginScreen'))return;
+  if(!v.da){
+    v.da=true;
+    _m2.stelleAn=Date.now();
+    M2_STELLE_FELDER.forEach(function(k){if(v.f[k])_m2[k]=v.f[k];});
+    const f=_m2El('m2AlSuche');if(f&&v.suche)f.value=v.suche;
+    _m2.seite=v.seite;
+    _m2Anwenden();
+    if(v.seite==='mehr'&&v.me){_m2MeGeh(v.me);v.me=_m2.me||'';}
+    _m2StelleRollen(M2_STELLE_ROLLE[v.seite],v.oben[M2_STELLE_ROLLE[v.seite]]);
+  }else if(_m2StelleVerlassen()){_m2.stelle=null;return;}
+  // Ein Link aus Outlook geht vor.
+  const t=(v.auf&&!window._pamPendingTaskId)?_m2Finde(v.auf):null;
+  if(!t){if(!v.auf||!_m2OffStart())_m2.stelle=null;return;}
+  _m2.stelle=null;
+  _m2Auf(v.auf);
+  if(currentTaskId!==v.auf)return;
+  M2_STELLE_AUFTRAG.forEach(function(k){if(v.f[k])_m2[k]=v.f[k];});
+  _m2AufZeichnen();
+  _m2StelleRollen('m2AufRolle',v.oben.m2AufRolle);
+  _m2StelleMerken();
+}
+// Steht die Verbindung, zeigt das alte Programm die Liste und machte dabei einen offenen Auftrag zu. Gibt es ihn
+// im frischen Stand noch, bleibt er offen und wird nur neu gezeichnet.
+function _m2ListeStatt(){
+  if(!_m2Sichtbar('detailScreen')||_m2Sichtbar('loginScreen')||_m2Sichtbar('settingsScreen'))return false;
+  const t=_m2AufT();if(!t)return false;
+  renderDetail(t);
+  return true;
+}
+function _m2StelleAn(){
+  _m2.stelle=_m2StelleLesen();
+  document.addEventListener('scroll',function(ev){
+    const id=ev.target&&ev.target.id;
+    if(M2_ZUG_ROLLEN.indexOf(id)<0)return;
+    _m2StelleOben(id);_m2StelleBald();
+  },{capture:true,passive:true});
+  document.addEventListener('click',_m2StelleBald,true);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')_m2StelleMerken();});
+  window.addEventListener('pagehide',_m2StelleMerken);
 }
 
 // ── Seiten umschalten ──
@@ -26525,11 +26622,10 @@ function _m2AlKurz(){
   _m2AlMerkSichern();
   _m2AlZeichnen();
 }
-// „Aufträge“ in der Leiste zeigt immer den Anfang: alle Boards, keine Spalte, Suche leer, ganz
-// oben. Wer aus einem Auftrag zurückkommt, findet dagegen alles, wie er es verlassen hat.
+// „Aufträge“ in der Leiste beginnt oben mit leerer Suche. Board und Spalte bleiben, wie sie zuletzt
+// gewählt waren. Wer aus einem Auftrag zurückkommt, findet alles, wie er es verlassen hat.
 function _m2AlStart(){
-  _m2AlMerk().spalten={};
-  _m2AlWahlSetzen('alle','');
+  _m2.alAlles=false;
   _m2.alAuf={};
   _m2.alAusZeigen=false;
   const f=_m2El('m2AlSuche');if(f)f.value='';
@@ -30958,7 +31054,7 @@ function _m2ZugAn(id){
 // Die alten Funktionen bleiben Zeichen für Zeichen, wie sie sind. Hier bekommt jede
 // einen Nachlauf: erst läuft das Alte, dann zieht die neue Oberfläche nach. Ein Fehler
 // im Nachlauf darf das Alte nie stören, deshalb ist er abgefangen.
-const M2_EINGEHAENGT=['showList','showLogin','openDetail','closeDetail','openSettings','closeSettings','switchMobView','renderList','_ztlZeichne','_updateGlobalTimerBar','_fotoPendUpdate','_showMobDriveWarnBanner','_hideMobDriveWarnBanner','_mobOfflineBannerZeigen','_mobOfflineBannerWeg','_mobUpdateHinweis','setAppZoom','toggleAppZoomBar','_gtbZeileTipp','_gtbSheetZeichnen','renderDetail','scheduleSave','forceSave','_mZurueckZurUebersicht'];
+const M2_EINGEHAENGT=['showList','showLogin','openDetail','closeDetail','openSettings','closeSettings','switchMobView','renderList','_ztlZeichne','_updateGlobalTimerBar','_fotoPendUpdate','_showMobDriveWarnBanner','_hideMobDriveWarnBanner','_mobOfflineBannerZeigen','_mobOfflineBannerWeg','_mobUpdateHinweis','setAppZoom','toggleAppZoomBar','_gtbZeileTipp','_gtbSheetZeichnen','renderDetail','scheduleSave','forceSave','_mZurueckZurUebersicht','logout','forceAppUpdate'];
 function _m2Danach(name,danach){
   const alt=window[name];
   if(typeof alt!=='function'){console.warn('[M2] Funktion fehlt:',name);return false;}
@@ -30998,7 +31094,12 @@ function _m2Statt(name,statt){
 function _m2Einhaengen(){
   if(_m2.eingehaengt)return;
   _m2.eingehaengt=true;
+  _m2Statt('showList',_m2ListeStatt);
   ['showList','showLogin','closeDetail','openSettings','closeSettings'].forEach(function(n){_m2Danach(n,_m2Anwenden);});
+  _m2Danach('showList',_m2StelleZurueck);
+  // Das Schließen wartet oft noch auf das Speichern, der Tipp allein käme zu früh.
+  _m2Danach('closeDetail',_m2StelleBald);
+  ['logout','forceAppUpdate'].forEach(function(n){_m2Davor(n,_m2StelleVergessen);});
   _m2Danach('openDetail',function(id){
     if(_m2Sichtbar('detailScreen')&&currentTaskId===id){
       _m2ZuletztMerken(id);
@@ -31070,6 +31171,7 @@ function _m2Init(){
     _m2.an=true;
     _m2StatischFuellen();
     _m2Einhaengen();
+    _m2StelleAn();
     if(typeof _m2MtFensterAn==='function')_m2MtFensterAn();
     document.body.classList.add('m2-an','m2-aus');
     // Gezeichnet wird erst, wenn das ganze Programm geladen ist.
@@ -31529,12 +31631,19 @@ window.addEventListener('load',async()=>{
   try{
     const stored=JSON.parse(localStorage.getItem(TOKEN_KEY)||'null');
     if(stored&&stored.token&&stored.exp&&Date.now()<stored.exp){
+      // Auch mit gültiger Anmeldung zuerst den Stand vom Gerät zeigen, solange der frische unterwegs ist.
+      // Vor dem Setzen der Anmeldung, weil _mobRestoreBoardsOffline nur ohne sie arbeitet.
+      let lokal=false;
+      try{if(!_m2MtImRahmen()&&_mobRestoreBoardsOffline(true)){lokal=true;showList();renderList();}}catch(e){console.warn('[PTP-Mobile] Schnellstart lokal:',e);}
       gdriveToken=stored.token;gdriveTokenExpires=stored.exp;
       // BUG-FIX: Refresh-Timer setzen, damit der Token-Ablauf-Banner auch beim
       // Wiederherstellen aus localStorage ausgelöst wird (fehlte bisher).
       _scheduleGdriveRefresh(Math.max(60,(stored.exp-Date.now())/1000));
       document.getElementById('loginStatus').textContent='Token wiederhergestellt, lade Datei…';
-      afterLogin();return;
+      const fertig=afterLogin();
+      // Kam der frische Stand nicht an, von selbst noch einmal versuchen.
+      if(lokal&&fertig&&fertig.then)fertig.then(function(){if(_mobOfflineActive){_mobArmOnlineRetry();_mobRetrySoonThenWarn();}},function(e){console.warn('[PTP-Mobile]',e);});
+      return;
     }
   }catch(e){console.warn('[PTP-Mobile]',e);}
   // v120 (Geduld-Paket): SOFORT den letzten lokalen Stand anzeigen (nur ansehen),
